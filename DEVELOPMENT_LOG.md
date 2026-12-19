@@ -8,7 +8,7 @@
 
 - 当前分支为 `codex/nexaudio-rebrand`，GitHub 默认分支保持一致；代码与品牌资产基线为 [`cbd9c0a`](https://github.com/ct-yx/nexaudio/commit/cbd9c0a5296a49cb2ad746b535a1d90a713989fd)（`fix: fit brand icons from original PNG`）。
 - 最新代码提交为 [`583c93b`](https://github.com/ct-yx/nexaudio/commit/583c93b400084ce08299a784f6b86b8728d3db88)（`fix: repair Flutter layout and glass surfaces`）。
-- 最新 Android 云端构建为 Actions [`50495228974`](https://github.com/ct-yx/nexaudio/actions/runs/50495228974)，Pages 部署为 [`50495227457`](https://github.com/ct-yx/nexaudio/actions/runs/50495227457)，均成功。
+- 最新 Android 云端构建为 Actions [`50506813363`](https://github.com/ct-yx/nexaudio/actions/runs/50506813363)，Pages 部署为 [`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454)，均成功。
 - 本轮 Release APK 为 47,262,608 bytes，SHA-256=`336a717356208e68f894af2f5da97d36d33acc41ae538d84d2dde6963f82a0f`；Debug APK 为 147,822,223 bytes，SHA-256=`d5886055daea972f3e70baf949a085632db2108cabbfe1d654625a4541e5755d`。Debug 包含调试运行时，不能作为正式包体基线。
 - 本轮已将 `checkout`、`setup-java`、`cache`、`upload-artifact` 和 `setup-android` 升级到当前主线版本；该构建不再出现 Node.js 20 或 `setup-java@v4` 弃用警告。Android SDK、AGP、Kotlin 模板的独立弃用提示仍记录为后续工具链任务。
 - 你提供的 FreeBuds 6i 真机截图确认连接和设置逻辑正常，并暴露字体重叠、模式标签截断、底部导航覆盖和玻璃层次不足；本轮已修复对应 Flutter 布局、语义标签和玻璃材质路径。新 APK 尚未由该手机再次验收。
@@ -23,7 +23,7 @@
 - ANC 模式、ANC 等级和音质选项使用可横向容纳的语义化标签；`dynamic`、`sqp_quality` 等协议值不再直接显示或截断。
 - 主内容卡片和底部导航接入 `prism_ui` Liquid Glass，并保留 tint/opaque fallback；普通列表卡片不建立独立 shader 采样。
 - AppShell 只构建当前标签页，避免后台状态刷新时同时重建四个页面。
-- 本地 `git diff --check` 与 `python3 scripts/validate_ui_contract.py` 通过；Actions [`50495228974`](https://github.com/ct-yx/nexaudio/actions/runs/50495228974) 成功。
+- 本地 `git diff --check` 与 `python3 scripts/validate_ui_contract.py` 通过；Actions [`50506813363`](https://github.com/ct-yx/nexaudio/actions/runs/50506813363) 成功。
 
 ## v4.7.3-brand.2 (2026-12-04)
 
