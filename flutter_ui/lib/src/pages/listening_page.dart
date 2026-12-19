@@ -16,6 +16,7 @@ class ListeningPage extends StatelessWidget {
       children: [
         SectionHeader('听音统计', caption: '数据保存在本机，由连接服务持续记录'),
         Panel(
+          glass: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

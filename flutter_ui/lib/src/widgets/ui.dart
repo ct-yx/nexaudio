@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
@@ -99,14 +100,23 @@ class PageScroll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        context.contentTopPadding,
-        16,
-        context.bottomInset + 28,
+    // PrismScaffold already reserves the app bar in MediaQuery.padding.
+    // Use that actual inset instead of the floating status-bar scope, which
+    // left the first card under the toolbar on some Android window modes.
+    final mediaTop = MediaQuery.paddingOf(context).top;
+    final top = math.max(mediaTop + 12, context.contentTopPadding).toDouble();
+    final bottomInset = context.bottomInset;
+    return Padding(
+      // PrismScaffold paints the navigation bar above the body. Constraining
+      // the scroll view here makes the bar a real viewport boundary instead
+      // of letting the last row render underneath it.
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: ListView(
+        key: key,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.fromLTRB(16, top, 16, 24),
+        children: children,
       ),
-      children: children,
     );
   }
 }
@@ -160,18 +170,59 @@ class SectionHeader extends StatelessWidget {
 }
 
 class Panel extends StatelessWidget {
-  const Panel({super.key, required this.child, this.onPressed});
+  const Panel({
+    super.key,
+    required this.child,
+    this.onPressed,
+    this.glass = false,
+  });
 
   final Widget child;
   final VoidCallback? onPressed;
+  final bool glass;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    final shape = AppShape.all(AppCorner.xl).copyWith(
+      side: BorderSide(
+        color: context.colorScheme.outline.withValues(alpha: 0.14),
+        width: 0.8,
+      ),
+    );
+    final card = Card(
       inert: onPressed == null,
       onPressed: onPressed,
+      shape: shape,
       padding: const EdgeInsets.all(16),
       child: child,
+    );
+    if (!glass || !LiquidGlassScope.of(context)) {
+      return card;
+    }
+
+    // Only the page's primary/hero surface gets a shader pane. Regular cards
+    // stay cheap and opaque; the navigation dock and these few surfaces carry
+    // the material hierarchy without turning every list row into a blur pass.
+    final panel = PressSurface(
+      fill: context.colorScheme.surfaceBright.withValues(alpha: 0.62),
+      shape: shape,
+      padding: Card.paddingOf(context, const EdgeInsets.all(16)),
+      minimum: Card.minimumOf(context),
+      tapTarget: onPressed == null ? Size.zero : const Size(48, 48),
+      onPressed: onPressed,
+      inert: onPressed == null,
+      child: DefaultTextStyle(
+        style: AppTextStyle.subheadline.of(context),
+        child: IconTheme(
+          data: IconTheme.of(context),
+          child: child,
+        ),
+      ),
+    );
+    return LiquidGlass(
+      style: LiquidGlassStyle.regular(context.colorScheme),
+      borderRadius: AppRadius.xl,
+      child: panel,
     );
   }
 }
@@ -230,6 +281,81 @@ class ActionRow extends StatelessWidget {
         title: Text(title),
         subtitle: subtitle == null ? null : Text(subtitle!),
         trailing: trailing,
+        alignment: ListRowAlignment.top,
+        minVerticalPadding: 12,
+      ),
+    );
+  }
+}
+
+/// A segmented control that keeps every semantic label readable at larger
+/// text sizes. The upstream control is fixed-height and ellipsizes labels;
+/// protocol values such as `dynamic` then become misleading on real devices.
+class AdaptiveSegmentedControl<T> extends StatelessWidget {
+  const AdaptiveSegmentedControl({
+    super.key,
+    required this.segments,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final List<(T, String)> segments;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final scale =
+        MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.8).toDouble();
+    final height = 44 * scale;
+    final children = <Widget>[
+      for (final (option, label) in segments)
+        SizedBox(
+          width: math
+              .max(72.0, math.min(132.0, (label.runes.length * 14 + 24) * scale))
+              .toDouble(),
+          height: height,
+          child: PressSurface(
+            fill: option == value ? scheme.primary : const Color(0x00000000),
+            shape: AppShape.full,
+            look: option == value ? PressLook.none : PressLook.ink,
+            selected: option == value,
+            ringStandsOff: option == value,
+            onPressed: option == value ? () {} : () => onChanged(option),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  softWrap: true,
+                  style: AppTextStyle.subheadline
+                      .of(context, emphasized: option == value)
+                      .copyWith(
+                        color: option == value
+                            ? scheme.onPrimary
+                            : scheme.onSurfaceVariant,
+                      ),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ];
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: context.raisedSurfaceLevel.colorOf(scheme),
+        shape: AppShape.full,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(1000),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.all(4),
+          child: Row(mainAxisSize: MainAxisSize.min, children: children),
+        ),
       ),
     );
   }
@@ -264,5 +390,35 @@ String readableMode(String? raw) {
       return '动态';
     default:
       return raw ?? '未知';
+  }
+}
+
+String readableLevel(String raw) {
+  switch (raw) {
+    case 'comfort':
+      return '舒适';
+    case 'normal':
+      return '标准';
+    case 'ultra':
+      return '强力';
+    case 'dynamic':
+      return '动态';
+    case 'light':
+      return '轻度';
+    case 'strong':
+      return '强度';
+    default:
+      return raw;
+  }
+}
+
+String readableSoundQuality(String raw) {
+  switch (raw) {
+    case 'sqp_connectivity':
+      return '连接优先';
+    case 'sqp_quality':
+      return '音质优先';
+    default:
+      return readableLevel(raw);
   }
 }

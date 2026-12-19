@@ -68,6 +68,7 @@ class _ScanPageState extends State<ScanPage> {
               if (snapshot.connection.isReady &&
                   snapshot.connection.deviceName != null)
                 Panel(
+                  glass: true,
                   child: Row(
                     children: [
                       EarbudIcon(size: 28, color: context.colorScheme.primary),

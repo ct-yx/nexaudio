@@ -4,6 +4,7 @@ import 'package:prism_ui/press_region.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/typography.dart';
+import 'package:prism_ui/liquid_glass.dart';
 
 class NavigationDestination {
   const NavigationDestination({required this.icon, required this.label});
@@ -36,23 +37,47 @@ class NavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
+    final glass = LiquidGlassScope.of(context);
+    final row = Row(
+      children: [
+        for (final (index, destination) in destinations.indexed)
+          Expanded(
+            child: _Destination(
+              destination: destination,
+              selected: index == selectedIndex,
+              onTap: () => onDestinationSelected(index),
+            ),
+          ),
+      ],
+    );
+    final dock = glass
+        ? LiquidGlass(
+            style: LiquidGlassStyle.regular(colorScheme),
+            borderRadius: BorderRadius.circular(28),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: colorScheme.surfaceBright.withValues(alpha: 0.24),
+                shape: AppShape.all(28),
+              ),
+              child: row,
+            ),
+          )
+        : DecoratedBox(
+            decoration: ShapeDecoration(
+              color: SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
+              shape: AppShape.all(28),
+            ),
+            child: row,
+          );
     return Surface(
-      color: SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
+      color: const Color(0x00000000),
       child: SafeArea(
         top: false,
         child: SizedBox(
           height: _height,
-          child: Row(
-            children: [
-              for (final (index, destination) in destinations.indexed)
-                Expanded(
-                  child: _Destination(
-                    destination: destination,
-                    selected: index == selectedIndex,
-                    onTap: () => onDestinationSelected(index),
-                  ),
-                ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: dock,
           ),
         ),
       ),

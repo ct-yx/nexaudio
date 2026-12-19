@@ -19,12 +19,13 @@ class SettingsPage extends StatelessWidget {
       children: [
         SectionHeader('外观', caption: '主题和语言会保存到原生设置仓库'),
         Panel(
+          glass: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('主题', style: AppTextStyle.subheadline.of(context, emphasized: true)),
               const SizedBox(height: 8),
-              SegmentedControl<String>(
+              AdaptiveSegmentedControl<String>(
                 segments: const [
                   ('system', '跟随系统'),
                   ('light', '浅色'),
@@ -38,7 +39,7 @@ class SettingsPage extends StatelessWidget {
               const SizedBox(height: 16),
               Text('语言', style: AppTextStyle.subheadline.of(context, emphasized: true)),
               const SizedBox(height: 8),
-              SegmentedControl<String>(
+              AdaptiveSegmentedControl<String>(
                 segments: const [
                   ('zh-CN', '简体中文'),
                   ('en', 'English'),
@@ -66,6 +67,7 @@ class SettingsPage extends StatelessWidget {
         ),
         SectionHeader('应用更新'),
         Panel(
+          glass: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

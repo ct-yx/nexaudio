@@ -26,6 +26,7 @@ class HomePage extends StatelessWidget {
     return PageScroll(
       children: [
         Panel(
+          glass: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

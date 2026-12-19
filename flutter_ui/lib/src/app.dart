@@ -21,16 +21,24 @@ class NexAudioApp extends StatefulWidget {
 
 class _NexAudioAppState extends State<NexAudioApp> {
   late final AppState appState;
+  late String _lastThemeMode;
 
   @override
   void initState() {
     super.initState();
     appState = AppState(NativeBridge());
+    _lastThemeMode = appState.snapshot.settings.themeMode;
     appState.addListener(_refreshTheme);
     unawaited(appState.initialize());
   }
 
-  void _refreshTheme() => setState(() {});
+  void _refreshTheme() {
+    final themeMode = appState.snapshot.settings.themeMode;
+    if (themeMode != _lastThemeMode && mounted) {
+      _lastThemeMode = themeMode;
+      setState(() {});
+    }
+  }
 
   @override
   void dispose() {

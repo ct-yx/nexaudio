@@ -34,20 +34,25 @@ class _AppShellState extends State<AppShell> {
     return AnimatedBuilder(
       animation: widget.appState,
       builder: (context, _) {
-        final pages = <Widget>[
-          HomePage(
-            appState: widget.appState,
-            onOpenScan: openScan,
-            onOpenDevice: () => setState(() => selectedIndex = 1),
-          ),
-          DevicePage(appState: widget.appState),
-          ListeningPage(appState: widget.appState),
-          SettingsPage(appState: widget.appState),
-        ];
         final titles = <String>['设备', '控制', '统计', '设置'];
         return PrismScaffold(
           bar: PrismAppBar(title: Text(titles[selectedIndex])),
-          body: IndexedStack(index: selectedIndex, children: pages),
+          // Only the visible page listens to runtime updates. The previous
+          // IndexedStack rebuilt every page on every battery/log event, which
+          // made the new UI feel heavier than the native connection layer.
+          body: KeyedSubtree(
+            key: PageStorageKey<int>(selectedIndex),
+            child: switch (selectedIndex) {
+              0 => HomePage(
+                  appState: widget.appState,
+                  onOpenScan: openScan,
+                  onOpenDevice: () => setState(() => selectedIndex = 1),
+                ),
+              1 => DevicePage(appState: widget.appState),
+              2 => ListeningPage(appState: widget.appState),
+              _ => SettingsPage(appState: widget.appState),
+            },
+          ),
           footInset: NavigationBar.height,
           foot: NavigationBar(
             selectedIndex: selectedIndex,

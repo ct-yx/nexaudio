@@ -50,6 +50,7 @@ class DevicePage extends StatelessWidget {
     return PageScroll(
       children: [
         Panel(
+          glass: true,
           child: Row(
             children: [
               EarbudIcon(size: 30, color: context.colorScheme.primary),
@@ -96,7 +97,7 @@ class DevicePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SegmentedControl<String>(
+              AdaptiveSegmentedControl<String>(
                 segments: ancModes.map((value) => (value, readableMode(value))).toList(),
                 value: ancMode,
                 onChanged: (value) => _run(appState.bridge.setAncMode(value)),
@@ -105,9 +106,9 @@ class DevicePage extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text('强度', style: AppTextStyle.subheadline.of(context, emphasized: true)),
                 const SizedBox(height: 8),
-                SegmentedControl<String>(
+                AdaptiveSegmentedControl<String>(
                   segments: device.ancLevelOptions
-                      .map((value) => (value, value))
+                      .map((value) => (value, readableLevel(value)))
                       .toList(),
                   value: device.ancLevelOptions.contains(device.ancLevel)
                       ? device.ancLevel!
@@ -126,8 +127,10 @@ class DevicePage extends StatelessWidget {
               children: [
                 Text('音质偏好', style: AppTextStyle.subheadline.of(context, emphasized: true)),
                 const SizedBox(height: 8),
-                SegmentedControl<String>(
-                  segments: soundOptions.map((value) => (value, value)).toList(),
+                AdaptiveSegmentedControl<String>(
+                  segments: soundOptions
+                      .map((value) => (value, readableSoundQuality(value)))
+                      .toList(),
                   value: soundOptions.contains(device.soundQuality)
                       ? device.soundQuality!
                       : soundOptions.first,
