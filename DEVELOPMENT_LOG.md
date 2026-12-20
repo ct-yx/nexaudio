@@ -120,3 +120,11 @@
 - versionCode: 109
 - versionName: 3.0.9
 - tag: v3.0.9
+
+## v3.0.10 (2026-12-20)
+
+### 发布
+- 新增 QCY BLE GATT 协议适配层，继续保持 3.0.x 开发版本线
+- versionCode: 110
+- versionName: 3.0.10
+- tag: v3.0.10

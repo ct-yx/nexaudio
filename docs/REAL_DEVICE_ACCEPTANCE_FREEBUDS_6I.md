@@ -13,7 +13,7 @@
 | ROM / 蓝牙栈备注 |  |
 | 耳机型号 | HUAWEI FreeBuds 6i |
 | 耳机固件 |  |
-| App 版本 / versionCode | v3.0.9 / 109 |
+| App 版本 / versionCode | v3.0.10 / 110 |
 | 安装包来源 | Actions Run 50574088264：NexAudio-debug-UI_GLASS_BITMAP_FIX_V1-v3.0.9-109 |
 | 测试日期 |  |
 | 测试人 |  |

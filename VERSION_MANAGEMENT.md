@@ -4,7 +4,7 @@
 
 ## 当前版本
 - **当前正式发布：v4.6.0** (versionCode=103, 2026-08-18；标准 Material 3 UI、普通壁纸背景和深色模式亮度处理已发布)
-- **当前开发测试：v3.0.9** (versionCode=109；`codex/nexaudio-rebrand` 的当前开发基线；真机验收状态按 UI_REWRITE_STATUS.md 更新)
+- **当前开发测试：v3.0.10** (versionCode=110；`codex/nexaudio-rebrand` 的当前开发基线；真机验收状态按 UI_REWRITE_STATUS.md 更新)
 - **版本线说明：3.0.x**（`v3.0.0` 至 `v3.0.7` 已有历史标签，当前从 `v3.0.9` 继续；versionCode 仍保持单调递增）
 - **上一公开版本：v4.3.10** (versionCode=98, 2026-08-14；BT 重构后的首个大版本，BT-0 至 BT-4 已完成，BT-4 定向实机门已通过)
 
@@ -34,12 +34,12 @@
 
 | 位置 | 当前值 |
 |------|--------|
-| `app/build.gradle.kts` | versionCode=109, versionName="3.0.9" |
-| `app/src/main/res/values/strings.xml` | version_name=3.0.9 |
-| `flutter_ui/pubspec.yaml` | version=3.0.9+109 |
-| `README.md` | v3.0.9 |
-| `README_EN.md` | v3.0.9 |
-| `DEVELOPMENT_LOG.md` | v3.0.9（当前 UI 重构日志） |
+| `app/build.gradle.kts` | versionCode=110, versionName="3.0.10" |
+| `app/src/main/res/values/strings.xml` | version_name=3.0.10 |
+| `flutter_ui/pubspec.yaml` | version=3.0.10+110 |
+| `README.md` | v3.0.10 |
+| `README_EN.md` | v3.0.10 |
+| `DEVELOPMENT_LOG.md` | v3.0.10（当前 UI 重构日志） |
 | `docs/DEVELOPMENT_LOG_LEGACY.md` | 旧版本和旧 UI 归档 |
 | `docs/update.json` | v4.6.0 / versionCode=103（当前公开稳定包；3.0.9 尚未发布为稳定 Release） |
 
@@ -65,6 +65,7 @@ python3 scripts/bump_version.py <versionName> <versionCode> "修复说明"
 
 | 版本 | Code | 日期 | 主要变更 |
 |------|------|------|---------|
+| v3.0.10 | 110 | 2026-12-20 | 新增 QCY BLE GATT 协议适配层，继续保持 3.0.x 开发版本线 |
 | v3.0.9 | 109 | 2026-12-20 | 接入 SOUNDPEATS H3 与 EDIFIER 原生 RFCOMM 适配器，统一 Flutter/Android 版本线 |
 | v3.0.8 | 108 | 2026-12-20 | NexAudio 品牌重构与 Flutter prism_ui 新 UI 开发基线 |
 | v4.7.3 | 107 | 2026-08-27 | 修复壁纸硬件位图在软件 Canvas 下崩溃，统一软件位图绘制路径 |

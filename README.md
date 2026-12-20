@@ -22,7 +22,7 @@
 </p>
 
 > **当前开发分支：`codex/nexaudio-rebrand`**
-> **当前开发版本：v3.0.9 / versionCode 109**
+> **当前开发版本：v3.0.10 / versionCode 110**
 > **当前公开稳定版：v4.6.0 / versionCode 103**
 > 旧 Compose 页面已从生产代码删除，新的界面使用 Flutter Add-to-App + `prism_ui` 完全重写。
 > 连接服务、RFCOMM/SPP 协议和型号适配器保留在原生层，并通过类型化快照与语义命令提供给新 UI。

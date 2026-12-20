@@ -1,6 +1,7 @@
 package com.freebuds.controller.core.adapter
 
 import android.bluetooth.BluetoothDevice
+import android.content.Context
 import com.freebuds.controller.bluetooth.SppDriver
 import com.freebuds.controller.core.capability.EarbudCapability
 import com.freebuds.controller.core.session.EarbudSession
@@ -24,6 +25,17 @@ interface EarbudAdapter {
      * bridge. Returning null keeps the existing SppDriver path for the OpenFreebuds adapter.
      */
     fun createSession(device: BluetoothDevice, connectionAttemptId: String?): EarbudSession? = null
+
+    /**
+     * Creates a session with the application context for transports that are not backed by a
+     * classic Bluetooth socket (for example BLE GATT). Existing RFCOMM adapters keep using the
+     * two-argument method above.
+     */
+    fun createSession(
+        device: BluetoothDevice,
+        connectionAttemptId: String?,
+        context: Context?,
+    ): EarbudSession? = createSession(device, connectionAttemptId)
 
     /** Register protocol handlers onto the current legacy driver bridge. */
     fun registerHandlers(driver: SppDriver, deviceName: String, callbacks: EarbudAdapterCallbacks = EarbudAdapterCallbacks())

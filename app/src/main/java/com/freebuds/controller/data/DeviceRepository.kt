@@ -12,6 +12,7 @@ import androidx.core.content.FileProvider
 import com.freebuds.controller.brand.BrandIdentity
 import com.freebuds.controller.adapter.edifier.EdifierAdapter
 import com.freebuds.controller.adapter.huawei.HuaweiOpenFreebudsAdapter
+import com.freebuds.controller.adapter.qcy.QcyAdapter
 import com.freebuds.controller.adapter.huawei.protocol.HuaweiCommandExchange
 import com.freebuds.controller.adapter.huawei.protocol.HuaweiHandlerInitializationPolicy
 import com.freebuds.controller.adapter.soundpeats.SoundPeatsH3Adapter
@@ -189,6 +190,7 @@ class DeviceRepository : ConnectionManagerHost {
         EarbudAdapterRegistry.register(HuaweiOpenFreebudsAdapter)
         EarbudAdapterRegistry.register(SoundPeatsH3Adapter)
         EarbudAdapterRegistry.register(EdifierAdapter)
+        EarbudAdapterRegistry.register(QcyAdapter)
     }
 
     // ── 前后台感知 ───────────────────────────────────────────────────────────
@@ -279,7 +281,7 @@ class DeviceRepository : ConnectionManagerHost {
             } else {
                 LogBuffer.d("ConnPhase", "attempt=${attempt.attemptId} phase=${ConnectionPhase.SystemLinkObserved} observed=false")
             }
-            val d = adapter.createSession(device, attempt.attemptId)
+            val d = adapter.createSession(device, attempt.attemptId, appContext)
                 ?: LegacySppEarbudSession(device, adapter, attempt.attemptId)
             targetSession = d
             LogBuffer.putMetadata(
