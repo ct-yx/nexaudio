@@ -3,6 +3,7 @@ package com.freebuds.controller.core.adapter
 import android.bluetooth.BluetoothDevice
 import com.freebuds.controller.bluetooth.SppDriver
 import com.freebuds.controller.core.capability.EarbudCapability
+import com.freebuds.controller.core.session.EarbudSession
 import com.freebuds.controller.core.state.EarbudState
 import com.freebuds.controller.data.DeviceProps
 import java.util.concurrent.CopyOnWriteArrayList
@@ -17,6 +18,12 @@ interface EarbudAdapter {
 
     /** Generic capabilities for the model name selected by this adapter. */
     fun capabilities(deviceName: String): Set<EarbudCapability> = emptySet()
+
+    /**
+     * Creates a vendor-native session when this protocol does not use the legacy Huawei handler
+     * bridge. Returning null keeps the existing SppDriver path for the OpenFreebuds adapter.
+     */
+    fun createSession(device: BluetoothDevice, connectionAttemptId: String?): EarbudSession? = null
 
     /** Register protocol handlers onto the current legacy driver bridge. */
     fun registerHandlers(driver: SppDriver, deviceName: String, callbacks: EarbudAdapterCallbacks = EarbudAdapterCallbacks())

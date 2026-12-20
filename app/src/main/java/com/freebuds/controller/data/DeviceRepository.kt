@@ -13,6 +13,7 @@ import com.freebuds.controller.brand.BrandIdentity
 import com.freebuds.controller.adapter.huawei.HuaweiOpenFreebudsAdapter
 import com.freebuds.controller.adapter.huawei.protocol.HuaweiCommandExchange
 import com.freebuds.controller.adapter.huawei.protocol.HuaweiHandlerInitializationPolicy
+import com.freebuds.controller.adapter.soundpeats.SoundPeatsH3Adapter
 import com.freebuds.controller.core.adapter.EarbudAdapter
 import com.freebuds.controller.core.adapter.EarbudAdapterCallbacks
 import com.freebuds.controller.core.adapter.EarbudAdapterRegistry
@@ -20,7 +21,6 @@ import com.freebuds.controller.core.capability.EarbudCapability
 import com.freebuds.controller.core.session.EarbudSession
 import com.freebuds.controller.core.session.LegacySppEarbudSession
 import com.freebuds.controller.core.state.EarbudState
-import com.freebuds.controller.core.transport.EndpointSource
 import com.freebuds.controller.core.transport.RfcommTransportConfigProvider
 import com.freebuds.controller.i18n.I18n
 import com.freebuds.controller.util.LogBuffer
@@ -186,6 +186,7 @@ class DeviceRepository : ConnectionManagerHost {
 
     init {
         EarbudAdapterRegistry.register(HuaweiOpenFreebudsAdapter)
+        EarbudAdapterRegistry.register(SoundPeatsH3Adapter)
     }
 
     // ── 前后台感知 ───────────────────────────────────────────────────────────
@@ -276,18 +277,18 @@ class DeviceRepository : ConnectionManagerHost {
             } else {
                 LogBuffer.d("ConnPhase", "attempt=${attempt.attemptId} phase=${ConnectionPhase.SystemLinkObserved} observed=false")
             }
-            val d = LegacySppEarbudSession(device, adapter, attempt.attemptId)
+            val d = adapter.createSession(device, attempt.attemptId)
+                ?: LegacySppEarbudSession(device, adapter, attempt.attemptId)
             targetSession = d
-            val driver = d.legacyDriverOrNull()
             LogBuffer.putMetadata(
                 "connectionEndpoint",
-                driver.transportConfig.endpointDescription()
+                d.endpointDescription,
             )
             stateStore.updateEndpoint(
                 address = device.address,
-                endpoint = driver.transportConfig.endpointDescription(),
+                endpoint = d.endpointDescription,
             )
-            driver.onDiscoveryChecked = { wasDiscovering ->
+            d.setDiscoveryListener { wasDiscovering ->
                 markConnectionPhase(
                     attempt,
                     ConnectionPhase.DiscoveryStopped,
@@ -563,7 +564,7 @@ class DeviceRepository : ConnectionManagerHost {
         connectionManager.isCurrentAttempt(attempt)
 
     fun getRegressionEndpoint(): String {
-        session?.legacyDriverOrNull()?.transportConfig?.endpointDescription()?.let { return it }
+        session?.endpointDescription?.takeUnless { it == "unknown" }?.let { return it }
 
         // The runner builds its report after the final disconnect. Keep endpoint/channel/source
         // observable then as well; otherwise the report would misleadingly say "unavailable"
@@ -929,6 +930,9 @@ class DeviceRepository : ConnectionManagerHost {
     private val coreRetryOrder = listOf(
         "anc_global",
         "battery",
+        "battery_left",
+        "battery_right",
+        "battery_case",
         "config_sound_quality",
         "low_latency",
         "tws_in_ear",
@@ -968,13 +972,12 @@ class DeviceRepository : ConnectionManagerHost {
                 updateControlChannelStage(ControlChannelStage.InitializingCore, attempt)
                 if (!connectionManager.isCurrentSession(targetSession) || targetSession.isConnected != true) return@launch
                 val initialCoreTimeoutMs = HuaweiHandlerInitializationPolicy.initialCoreTimeoutMs(
-                    targetSession.legacyDriverOrNull()?.transportConfig?.source
-                        ?: EndpointSource.CompatibilityFallback,
+                    targetSession.endpointSource,
                 )
                 LogBuffer.i(
                     "SPP",
                     "CORE first pass timeout=${initialCoreTimeoutMs}ms " +
-                        "endpoint=${targetSession.legacyDriverOrNull()?.transportConfig?.endpointDescription() ?: "unknown"}",
+                        "endpoint=${targetSession.endpointDescription}",
                 )
                 targetSession.initializeCoreHandlers(timeoutMs = initialCoreTimeoutMs, maxAttempts = 1)
                 if (!connectionManager.isCurrentSession(targetSession) || targetSession.isConnected != true) return@launch
@@ -1170,15 +1173,20 @@ class DeviceRepository : ConnectionManagerHost {
                     failedHandlers.none { it in coreRetryOrder }
                 ) {
                     val d = session ?: return@launch
-                    val legacyDriver = d.legacyDriverOrNull() ?: return@launch
-                    val infoHandler = d.getHandlerById("device_info")
-                    if (infoHandler != null) {
-                        try {
-                            withTimeout(1500) { infoHandler.onInit(legacyDriver) }
+                    val legacyDriver = d.legacyDriverOrNull()
+                    if (legacyDriver != null) {
+                        val infoHandler = d.getHandlerById("device_info")
+                        if (infoHandler != null) {
+                            try {
+                                withTimeout(1500) { infoHandler.onInit(legacyDriver) }
+                                deviceInfoFetched = true
+                                failedHandlers.remove("device_info")
+                            } catch (_: Exception) { }
+                        } else {
                             deviceInfoFetched = true
-                            failedHandlers.remove("device_info")
-                        } catch (_: Exception) { }
+                        }
                     } else {
+                        // Native sessions fetch their metadata during deferred initialization.
                         deviceInfoFetched = true
                     }
                 }

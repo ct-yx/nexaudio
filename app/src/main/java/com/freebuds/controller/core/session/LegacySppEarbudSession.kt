@@ -34,6 +34,8 @@ class LegacySppEarbudSession(
     override val failedHandlerIds: Set<String> get() = driver.failedHandlerIds
     override val handlerIds: List<String> get() = driver.handlerIds
     override val capabilities: Set<EarbudCapability> = adapter.capabilities(device.name.orEmpty())
+    override val endpointDescription: String get() = transportConfig.endpointDescription()
+    override val endpointSource get() = transportConfig.source
 
     override fun setPropertyChangedListener(listener: (() -> Unit)?) {
         driver.onPropertyChanged = listener
@@ -41,6 +43,10 @@ class LegacySppEarbudSession(
 
     override fun setDisconnectedListener(listener: (() -> Unit)?) {
         driver.onDisconnected = listener
+    }
+
+    override fun setDiscoveryListener(listener: ((Boolean) -> Unit)?) {
+        driver.onDiscoveryChecked = listener
     }
 
     override fun registerHandler(handler: HuaweiDeviceHandler) {

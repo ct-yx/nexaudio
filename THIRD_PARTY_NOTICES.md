@@ -35,3 +35,20 @@ flutter_ui/pubspec.yaml
 ## Other assets
 
 The Android app also includes third-party ANC icons. Their attribution is shown in the in-app Settings > Other credits section and in the localized I18n entries. These assets are separate from the OpenFreebuds GPL-3.0 snapshot.
+
+## OpenPeats protocol reference
+
+The SoundPEATS H3 protocol adapter is an independent Kotlin implementation based on public
+protocol facts and test vectors documented by OpenPeats (https://github.com/Wasabules/OpenPeats),
+commit 3d029db5cfc3c5ba86aaf18653fd27cfc94d40af. OpenPeats is MIT licensed. This repository does
+not copy its Android UI, transport class, or source files. The applicable MIT notice is retained
+here:
+
+Copyright (c) Wasabules and OpenPeats contributors
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files, to deal in the Software
+without restriction, including without limitation the rights to use, copy,
+modify, merge, publish, distribute, sublicense, and/or sell copies of the Software.
+
+The H3 implementation remains marked as awaiting Android real-device validation. OpenPeats
+research evidence does not by itself prove compatibility of this application build.

@@ -4,6 +4,7 @@ import com.freebuds.controller.bluetooth.HuaweiDeviceHandler
 import com.freebuds.controller.bluetooth.SppDriver
 import com.freebuds.controller.core.capability.EarbudCapability
 import com.freebuds.controller.core.state.EarbudState
+import com.freebuds.controller.core.transport.EndpointSource
 import com.freebuds.controller.data.DeviceProps
 import com.freebuds.controller.data.EarbudStateMapper
 
@@ -25,8 +26,17 @@ interface EarbudSession {
     val capabilities: Set<EarbudCapability>
         get() = emptySet()
 
+    /** Human-readable transport endpoint used in diagnostics and regression reports. */
+    val endpointDescription: String
+        get() = "unknown"
+
+    /** How the endpoint was selected. */
+    val endpointSource: EndpointSource
+        get() = EndpointSource.CompatibilityFallback
+
     fun setPropertyChangedListener(listener: (() -> Unit)?)
     fun setDisconnectedListener(listener: (() -> Unit)?)
+    fun setDiscoveryListener(listener: ((Boolean) -> Unit)?) {}
 
     fun registerHandler(handler: HuaweiDeviceHandler)
     fun getHandlerById(id: String): HuaweiDeviceHandler?

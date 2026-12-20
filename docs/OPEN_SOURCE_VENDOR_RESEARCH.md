@@ -248,6 +248,14 @@ transparencyLevel: { values: [low, high], read: yes, write: yes, readback: yes }
 4. **Xposed/LSPosed 项目**（RosePods、部分 OppoPods/FIIL 模块）依赖系统注入和特定 ROM，不能当普通 Android App 的通用后端。
 5. 官方 APK、反编译代码、固件、密钥和用户抓包中含有的个人数据不进入本项目；新适配器只保留独立实现、协议事实、脱敏测试向量和许可证信息。
 
+## 当前生产接入状态（2026-12-20）
+
+- **SOUNDPEATS H3：代码接入，真机待验收。** 本项目新增独立 SoundPeatsH3Adapter、SoundPeatsH3Session 和 SoundPEATS 帧协议，传输复用通用 RfcommSppTransport，不复用 Huawei Handler。
+- 已接入的首批能力是设备信息、左右耳/充电盒电量、ANC 模式、ANC 子模式、游戏/低延迟和双设备开关。写入只发送一次，随后读取同一状态确认，符合 OpenPeats 对 H3 “写入不可重试”的实测结论。
+- 未接入或未声明的能力包括透明等级、佩戴检测、手势和 EQ；不能把透明等级映射成降噪等级。
+- 证据来源：OpenPeats commit 3d029db5cfc3c5ba86aaf18653fd27cfc94d40af、MIT LICENSE、PROTOCOL.md，以及 H3 固件 S5_20250605_V0.4.9 的 RFCOMM/SPP 公开实测记录。以上只证明协议实现依据，不证明本项目 Android 真机兼容。
+- **QCY、漫步者、OPPO/一加/realme、弱水时砂、小米/Redmi、vivo/iQOO 等仍为研究或待接入状态**，没有因为本次 H3 接入而升级为“已支持”。
+
 ## 建议的介入顺序
 
 ### P0：先做可落地的第二批适配器
@@ -258,7 +266,7 @@ transparencyLevel: { values: [low, high], read: yes, write: yes, readback: yes }
 
 ### P1：协议已足够，但需要移植或设备
 
-1. **SOUNDPEATS H3**：OpenPeats 已有 Android 和真机证据，适合直接建立第二类 BLE/SPP 适配器。
+1. **SOUNDPEATS H3**：已建立第二类 RFCOMM/SPP 适配器；下一步是 Android 真机连接、状态读回和断线重连验收。
 2. **OPPO/一加/realme**：先研究 OppoPods/QuickBuds 的 Android 路径，再从 EncoDeck 的型号表挑一台有设备的型号。
 3. **Sony**：以 MIT 的 mos9527 主库为事实来源，单独实现 Android RFCOMM/BLE transport；先选一个明确有真机的 XM 型号。
 4. **漫步者**：以 `EdifierCtrl` 的 MIT Rust 协议核心和 Android transport 为参考，先选择 W820NB 或 W200BT Plus 之一，验证“有/无噪声控制域”的 UI 过滤和写后回读。
