@@ -1,8 +1,10 @@
 # NexAudio 新 UI 当前状态
 
-> 更新时间：2026-12-19
+> 更新时间：2026-12-20
 > 当前分支：`codex/nexaudio-rebrand`
 > GitHub 默认分支：`codex/nexaudio-rebrand`
+
+当前应用开发版本：`v3.0.8 / versionCode 108`。版本切换后的新 APK 尚未由 Actions 生成。
 
 这是当前 UI 重写的唯一状态入口。旧 Compose、玻璃渲染和壁纸路线只在
 [`DEVELOPMENT_LOG_LEGACY.md`](./DEVELOPMENT_LOG_LEGACY.md)、[`docs/UI_BASELINE.md`](./UI_BASELINE.md)
@@ -11,7 +13,7 @@
 ## 当前基线
 
 - 代码基线：[`583c93b`](https://github.com/ct-yx/nexaudio/commit/583c93b400084ce08299a784f6b86b8728d3db88)。
-- Android 云端构建：Actions [`50506813363`](https://github.com/ct-yx/nexaudio/actions/runs/50506813363)，成功；Pages 部署：[`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454)，成功。
+- 版本切换前的 Android 云端构建：Actions [`50506813363`](https://github.com/ct-yx/nexaudio/actions/runs/50506813363)，成功，对应 v4.7.3 / 107；Pages 部署：[`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454)，成功。v3.0.8 需要重新构建。
 - Release APK：47,262,608 bytes，SHA-256=`336a717356208e68f894af2f5da97d36d33acc41ae538d84d2dde6963f82a0f`；Debug APK：147,822,223 bytes，SHA-256=`d5886055daea972f3e70baf949a085632db2108cabbfe1d654625a4541e5755d`。
 - 连接和设置已由 FreeBuds 6i 真机确认；上一版截图发现的字体重叠、模式标签截断、底部覆盖和玻璃不可见问题已在提交 `583c93b` 修复。新 APK 的手机回归仍待用户安装后确认。
 - P1 验收路径和结果表见 [`REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
@@ -53,7 +55,7 @@ EarbudConnectionManager / RFCOMM-SPP / 型号适配器
 
 ## 云端构建证据
 
-品牌升级分支当前构建：Run [`50506813363`](https://github.com/ct-yx/nexaudio/actions/runs/50506813363)，文档提交基于 `583c93b`，Flutter 分析、UI contract、Gradle 测试和 Debug/Release APK 全部成功。产物名称为：
+版本切换前的品牌升级构建：Run [`50506813363`](https://github.com/ct-yx/nexaudio/actions/runs/50506813363)，文档提交基于 `583c93b`，Flutter 分析、UI contract、Gradle 测试和 Debug/Release APK 全部成功。该运行对应 v4.7.3 / 107，产物名称为：
 
 ```text
 NexAudio-UI_GLASS_BITMAP_FIX_V1-v4.7.3-107
@@ -61,7 +63,7 @@ NexAudio-debug-UI_GLASS_BITMAP_FIX_V1-v4.7.3-107
 automated-test-report-UI_GLASS_BITMAP_FIX_V1-v4.7.3-107
 ```
 
-本轮 Actions artifact ZIP 大小为：Release 22,441,816 bytes、Debug 67,454,650 bytes。下载后的 APK 文件大小分别为 47,262,608 bytes 和 147,822,223 bytes；当前构建没有新增 Flutter 运行时依赖，正式包体主要来自 Flutter Engine、Dart AOT 和多 ABI 原生库。
+该历史运行的 Actions artifact ZIP 大小为：Release 22,441,816 bytes、Debug 67,454,650 bytes。下载后的 APK 文件大小分别为 47,262,608 bytes 和 147,822,223 bytes；这些数据不能作为 v3.0.8 新包的构建证据。
 
 云端构建证明源码能通过 Flutter 分析、静态契约、JVM 测试和 Android 打包。它不证明真实设备上的首帧布局、底部空白、蓝牙连接、后台重连或无障碍体验已经验收。
 

@@ -62,9 +62,9 @@ def main() -> int:
     # README / docs: update only the current-version markers. Do not rewrite
     # historical version references in feature notes or compatibility tables.
     markers = {
-        "README.md": (r"(?m)^> \*\*当前版本：v\d+\.\d+\.\d+\*\*$", f"> **当前版本：{tag}**"),
-        "README_EN.md": (r"(?m)^> \*\*Current version: v\d+\.\d+\.\d+\*\*$", f"> **Current version: {tag}**"),
-        "docs/index.html": (r'(id="heroVersion">)v\d+\.\d+\.\d+(</span>)', rf"\g<1>{tag}\g<2>"),
+        "README.md": (r"(?m)^> \*\*当前开发版本：v\d+\.\d+\.\d+ / versionCode \d+\*\*$", f"> **当前开发版本：{tag} / versionCode {code}**"),
+        "README_EN.md": (r"(?m)^> \*\*Current development version: v\d+\.\d+\.\d+ / versionCode \d+\*\*$", f"> **Current development version: {tag} / versionCode {code}**"),
+        "docs/index.html": (r'(softwareVersion":")v\d+\.\d+\.\d+("[,}])', rf"\g<1>{version}\g<2>"),
     }
     for path, (pattern, replacement) in markers.items():
         p = ROOT / path
@@ -77,17 +77,29 @@ def main() -> int:
     # VERSION_MANAGEMENT.md
     path = "VERSION_MANAGEMENT.md"
     s = read(path)
+    s = replace_regex(
+        s,
+        r"(?m)^- \*\*当前开发测试：v\d+\.\d+\.\d+\*\*.*$",
+        f"- **当前开发测试：{tag}** (versionCode={code}；`codex/nexaudio-rebrand` 的当前开发基线；真机验收状态按 UI_REWRITE_STATUS.md 更新)",
+    )
     s = replace_regex(s, r"- \*\*v[\d.]+\*\* \(versionCode=\d+, \d{4}-\d{2}-\d{2}\)", f"- **{tag}** (versionCode={code}, {today})")
     s = replace_regex(s, r"versionCode=\d+, versionName=\"[\d.]+\"", f"versionCode={code}, versionName=\"{version}\"")
     s = replace_regex(s, r"version_name=[\d.]+", f"version_name={version}")
     s = replace_regex(s, r"\| `README\.md` \| v[\d.]+ \|", f"| `README.md` | {tag} |")
     s = replace_regex(s, r"\| `README_EN\.md` \| v[\d.]+ \|", f"| `README_EN.md` | {tag} |")
-    s = replace_regex(s, r"\| `DEVELOPMENT_LOG\.md` \| [^|]+ \|", f"| `DEVELOPMENT_LOG.md` | {tag}-ui（当前 UI 重构日志） |")
+    s = replace_regex(s, r"\| `DEVELOPMENT_LOG\.md` \| [^|]+ \|", f"| `DEVELOPMENT_LOG.md` | {tag}（当前 UI 重构日志） |")
     row = f"| {tag} | {code} | {today} | {summary} |\n"
     history_has_tag = any(line.startswith(f"| {tag} |") for line in s.splitlines())
     if not history_has_tag:
         s = s.replace("|------|------|------|---------|\n", "|------|------|------|---------|\n" + row)
     write(path, s)
+
+    # Real-device acceptance template
+    path = "docs/REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md"
+    if (ROOT / path).exists():
+        s = read(path)
+        s = replace_regex(s, r"\| App 版本 / versionCode \| v[\d.]+ / \d+ \|", f"| App 版本 / versionCode | {tag} / {code} |")
+        write(path, s)
 
     # DEVELOPMENT_LOG.md
     path = "DEVELOPMENT_LOG.md"

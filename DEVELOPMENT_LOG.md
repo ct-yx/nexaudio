@@ -4,11 +4,12 @@
 >
 > 当前 UI 使用 Flutter Add-to-App + `prism_ui`，连接服务、RFCOMM/SPP 协议和型号适配器仍由原生层负责；本页只记录当前重构分支的可审计状态。
 
-## 当前基线（2026-12-19）
+## 当前基线（2026-12-20）
 
 - 当前分支为 `codex/nexaudio-rebrand`，GitHub 默认分支保持一致；代码与品牌资产基线为 [`cbd9c0a`](https://github.com/ct-yx/nexaudio/commit/cbd9c0a5296a49cb2ad746b535a1d90a713989fd)（`fix: fit brand icons from original PNG`）。
 - 最新代码提交为 [`583c93b`](https://github.com/ct-yx/nexaudio/commit/583c93b400084ce08299a784f6b86b8728d3db88)（`fix: repair Flutter layout and glass surfaces`）。
-- 最新 Android 云端构建为 Actions [`50506813363`](https://github.com/ct-yx/nexaudio/actions/runs/50506813363)，Pages 部署为 [`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454)，均成功。
+- 当前应用开发版本为 `v3.0.8 / versionCode 108`。版本切换前的 Android 云端构建为 Actions [`50506813363`](https://github.com/ct-yx/nexaudio/actions/runs/50506813363)，对应 `v4.7.3 / 107`；版本切换后的新包等待下一次 Actions 构建。
+- Pages 部署为 [`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454)，内容基于版本切换前的文档基线。
 - 本轮 Release APK 为 47,262,608 bytes，SHA-256=`336a717356208e68f894af2f5da97d36d33acc41ae538d84d2dde6963f82a0f`；Debug APK 为 147,822,223 bytes，SHA-256=`d5886055daea972f3e70baf949a085632db2108cabbfe1d654625a4541e5755d`。Debug 包含调试运行时，不能作为正式包体基线。
 - 本轮已将 `checkout`、`setup-java`、`cache`、`upload-artifact` 和 `setup-android` 升级到当前主线版本；该构建不再出现 Node.js 20 或 `setup-java@v4` 弃用警告。Android SDK、AGP、Kotlin 模板的独立弃用提示仍记录为后续工具链任务。
 - 你提供的 FreeBuds 6i 真机截图确认连接和设置逻辑正常，并暴露字体重叠、模式标签截断、底部导航覆盖和玻璃层次不足；本轮已修复对应 Flutter 布局、语义标签和玻璃材质路径。新 APK 尚未由该手机再次验收。
@@ -97,3 +98,12 @@
 - 云端构建和静态契约只能证明源码可分析、测试可运行和 APK 可打包。
 - 真机 UI 首帧、底部安全区、扫描连接、后台重连、设置读回和无障碍仍需单独验收。
 - 单 APK 包含 Flutter Engine、Dart AOT 和多 ABI 原生库，包体优化另开任务，不在本轮日志中伪装为已完成。
+
+## v3.0.8 (2026-12-20)
+
+### 版本线调整
+- NexAudio 品牌重构与 Flutter `prism_ui` 新 UI 使用 3.0.x 版本线。
+- 当前开发版本为 `versionCode 108`；公开稳定清单仍指向 v4.6.0，待真机验收和新 Release 完成后再切换。
+- 版本切换不代表新 UI 已完成真机验收；新 APK 需要由云端 Actions 重新构建。
+- versionName: `3.0.8`
+- tag: `v3.0.8` 预留，待真机验收后创建正式 Release。
