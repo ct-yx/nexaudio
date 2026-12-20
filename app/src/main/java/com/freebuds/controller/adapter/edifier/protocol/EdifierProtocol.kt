@@ -11,8 +11,8 @@ data class EdifierFrame(
     val body: ByteArray,
 ) {
     val command: Int get() = body.firstOrNull()?.toInt()?.and(0xFF) ?: -1
-    val isResponse: Boolean get() = head == RX_RESPONSE
-    val isAck: Boolean get() = head == RX_ACK
+    val isResponse: Boolean get() = head == EdifierCodec.RX_RESPONSE
+    val isAck: Boolean get() = head == EdifierCodec.RX_ACK
 
     fun value(index: Int = 1): Int? = body.getOrNull(index)?.toInt()?.and(0xFF)
 }
