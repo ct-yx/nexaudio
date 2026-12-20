@@ -251,7 +251,7 @@ class QcySession(
             ),
             dualConnect = EarbudDualConnectState(enabled = s.dualConnect),
             gestures = EarbudGestureState(),
-            wearing = EarbudWearingState(inEar = s.inEar),
+            wearing = EarbudWearingState(),
             deviceInfo = EarbudDeviceInfo(model = s.deviceName.ifBlank { profile.displayName }, firmwareVersion = s.firmware),
             pendingInitHandlers = pending.toSet(),
             connectedSince = connectedSince,
