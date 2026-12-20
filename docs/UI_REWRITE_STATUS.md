@@ -12,7 +12,7 @@
 
 ## 当前基线
 
-- 代码基线：v3.0.11 本地修复中；上一提交 `531dac7` 的 Actions [`50586880054`](https://github.com/ct-yx/nexaudio/actions/runs/50586880054) 因 `OppoProtocol.kt` Kotlin 编译错误失败。
+- 代码基线：v3.0.11 修复提交待推送；Actions [`50589731863`](https://github.com/ct-yx/nexaudio/actions/runs/50589731863) 已通过 Kotlin 编译、Flutter、UI contract 和 APK 打包，但 `OppoProtocolTest` 的两个解析断言失败；失败原因是 ByteArray 分组辅助函数的作用域错误，已在本地修复。
 - Pages 部署 [`50586879159`](https://github.com/ct-yx/nexaudio/actions/runs/50586879159) 成功。
 - 上一轮 v3.0.10 Release APK：47,279,008 bytes，SHA-256=10a7cd28cb7a9868fb8a349271509efdcd168cc1f36d0a614a379375356eb8f0；v3.0.11 尚未生成 APK，Debug APK 不能作为正式包体基线。
 - 连接和设置已由 FreeBuds 6i 真机确认；上一版截图发现的字体重叠、模式标签截断、底部覆盖和玻璃不可见问题已在提交 `583c93b` 修复。新 APK 的手机回归仍待用户安装后确认。
@@ -61,7 +61,7 @@ EarbudConnectionManager / RFCOMM-SPP / 型号适配器
 
 ## 云端构建证据
 
-v3.0.11 已修复已知 Gradle 编译错误，等待新的 Actions 生成安装包。上一轮 Run [`50586880054`](https://github.com/ct-yx/nexaudio/actions/runs/50586880054) 的报告确认 Flutter 分析、UI contract、diff-check 通过，Gradle 只在 `OppoProtocol.kt` 的 Byte/Int 类型和 `ByteArray.chunked` 兼容性处失败。
+v3.0.11 的上一轮 Run [`50589731863`](https://github.com/ct-yx/nexaudio/actions/runs/50589731863) 已生成 Debug APK，但因 `OppoProtocolTest` 两个解析断言失败而未生成可交付 Release APK；Flutter、UI contract、diff-check、Kotlin 编译和 APK 打包步骤本身已通过。
 
 ```text
 NexAudio-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
@@ -75,7 +75,7 @@ automated-test-report-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
 
 ## 待完成
 
-1. 等待 v3.0.11 Actions 成功后，在 FreeBuds 6i 真机安装 Release APK，检查所有页面的底部安全区、字体、模式标签和 Liquid Glass。
+1. 等待修复后的 v3.0.11 Actions 成功后，在 FreeBuds 6i 真机安装 Release APK，检查所有页面的底部安全区、字体、模式标签和 Liquid Glass。
 2. 使用 FreeBuds 6i 完成扫描、连接、断开、后台重连、ANC/音频/手势读回和日志导出路径。
 3. 对 SOUNDPEATS H3、EDIFIER 三个型号、QCY MeloBuds Pro/HT08 和一加 Buds 4 分别收集 Android 连接、能力和写后读回实测日志。
 4. 上述适配器已进入生产代码，但还没有真机连接、读回和重连报告；RoseLink 仅先收录 Ceramics U/MK2，其他 Rose Technics 型号不自动推断。

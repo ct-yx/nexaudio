@@ -226,10 +226,14 @@ private fun pairs(data: ByteArray): List<Pair<Int, Int>>? {
 
 private fun ByteArray.dropStatus(): ByteArray = if (firstOrNull()?.toInt()?.and(0xFF) == 0) copyOfRange(1, size) else this
 
-private fun ByteArray.pairsOfTwo(): List<ByteArray> = buildList {
+private fun ByteArray.pairsOfTwo(): List<ByteArray> {
+    val bytes = this
+    val byteCount = bytes.size
+    return buildList {
     var offset = 0
-    while (offset < size) {
-        add(copyOfRange(offset, (offset + 2).coerceAtMost(size)))
+    while (offset < byteCount) {
+        add(bytes.copyOfRange(offset, (offset + 2).coerceAtMost(byteCount)))
         offset += 2
+    }
     }
 }

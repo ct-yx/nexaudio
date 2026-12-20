@@ -9,7 +9,7 @@
 
 ## 当前执行基线（2026-12-20）
 
-- 本轮代码基线为 v3.0.11 本地修复中；上一提交 `531dac7` 的 Android Actions [`50586880054`](https://github.com/ct-yx/nexaudio/actions/runs/50586880054) 因 `OppoProtocol.kt` Kotlin 编译错误失败。
+- 本轮代码基线为 v3.0.11 修复提交待推送；Actions [`50589731863`](https://github.com/ct-yx/nexaudio/actions/runs/50589731863) 已通过 Kotlin 编译和 APK 打包，但因 `OppoProtocolTest` 两个 ByteArray 解析断言失败而未生成可交付 Release APK。
 - Pages 部署 [`50586879159`](https://github.com/ct-yx/nexaudio/actions/runs/50586879159) 成功。云端/静态门禁不替代 v3.0.11 APK 的真机视觉回归和新增厂商控制通道回归。
 - FreeBuds 6i 已确认连接和设置逻辑正常；上一版 UI 截图中的重叠、截断、底部覆盖和玻璃层次问题已修复，等待本轮 APK 回归。P1 测试矩阵见 [`REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
 
@@ -196,4 +196,4 @@ ui-contract
 ./gradlew --no-daemon clean test assembleDebug assembleRelease
 ```
 
-当前证据边界：上一轮 Actions [50586880054](https://github.com/ct-yx/nexaudio/actions/runs/50586880054) 在提交 531dac7 上通过 Flutter 分析、UI contract、diff-check，但因 OppoProtocol.kt Kotlin 编译错误失败，没有产出 v3.0.11 APK；这证明错误已被定位，不证明 v3.0.11 在真实 Android 设备上的视觉回归、后台重连、新增厂商兼容性或无障碍体验已验收。本机当前没有可用 adb 设备。
+当前证据边界：Actions [50589731863](https://github.com/ct-yx/nexaudio/actions/runs/50589731863) 在提交 864c6fc 上通过 Flutter 分析、UI contract、diff-check、Kotlin 编译和 APK 打包，但因 `OppoProtocolTest` 两个解析断言失败而未生成可交付 Release APK；这证明测试失败原因已定位，不证明 v3.0.11 在真实 Android 设备上的视觉回归、后台重连、新增厂商兼容性或无障碍体验已验收。本机当前没有可用 adb 设备。
