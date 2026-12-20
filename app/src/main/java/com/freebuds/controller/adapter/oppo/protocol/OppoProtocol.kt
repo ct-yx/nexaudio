@@ -188,7 +188,15 @@ fun OppoMessage.ancModeMask(): Int? {
             payload.copyOfRange(1, payload.size)
         else -> return null
     }
-    return if (data.size >= 3 && data[0] == 1 && data[1] == 1) data[2] else null
+    return if (
+        data.size >= 3 &&
+        (data[0].toInt() and 0xFF) == 1 &&
+        (data[1].toInt() and 0xFF) == 1
+    ) {
+        data[2].toInt() and 0xFF
+    } else {
+        null
+    }
 }
 
 fun OppoMessage.featureValues(): Map<Int, Int> {
@@ -198,9 +206,9 @@ fun OppoMessage.featureValues(): Map<Int, Int> {
             payload.copyOfRange(1, payload.size)
         else -> return emptyMap()
     }
-    val entries = if (command == OppoCodec.PUSH) data.chunked(2) else {
+    val entries = if (command == OppoCodec.PUSH) data.pairsOfTwo() else {
         val count = data.firstOrNull()?.toInt()?.and(0xFF) ?: return emptyMap()
-        data.drop(1).chunked(2).take(count)
+        data.copyOfRange(1, data.size).pairsOfTwo().take(count)
     }
     return entries.mapNotNull { pair ->
         if (pair.size == 2) ((pair[0].toInt() and 0xFF) to (pair[1].toInt() and 0xFF)) else null
@@ -211,9 +219,17 @@ private fun pairs(data: ByteArray): List<Pair<Int, Int>>? {
     val count = data.firstOrNull()?.toInt()?.and(0xFF) ?: return null
     val bytes = data.copyOfRange(1, data.size)
     if (bytes.size < count * 2) return null
-    return bytes.chunked(2).take(count).mapNotNull { pair ->
+    return bytes.pairsOfTwo().take(count).mapNotNull { pair ->
         if (pair.size == 2) ((pair[0].toInt() and 0xFF) to (pair[1].toInt() and 0xFF)) else null
     }
 }
 
 private fun ByteArray.dropStatus(): ByteArray = if (firstOrNull()?.toInt()?.and(0xFF) == 0) copyOfRange(1, size) else this
+
+private fun ByteArray.pairsOfTwo(): List<ByteArray> = buildList {
+    var offset = 0
+    while (offset < size) {
+        add(copyOfRange(offset, (offset + 2).coerceAtMost(size)))
+        offset += 2
+    }
+}

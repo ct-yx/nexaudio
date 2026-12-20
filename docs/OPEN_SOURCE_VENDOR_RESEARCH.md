@@ -258,7 +258,7 @@ transparencyLevel: { values: [low, high], read: yes, write: yes, readback: yes }
 - 证据来源：EdifierCtrl commit 46311a244fb8149708079b253fd04b1aeef66c8c、MIT LICENSE、docs/protocol.md、edifier-protocol 的固定帧向量和型号档案。以上只证明协议实现依据，不证明本项目 Android 真机兼容。
 - **QCY：代码已接入，真机待验收。** QCY BLE GATT 适配器已独立实现，首批 profile 为 MeloBuds Pro / HT08；依据 OpenQCY MIT 客户端和 Quicky 公共协议说明，不复制 Quicky 源码。
 - **OPPO/一加/realme：一加 Buds 4 实验代码已接入，真机待验收。** 依据 QuickBuds GPL-3.0-or-later 项目的公开 OPPO-PROTOCOL.md 独立实现，当前只注册 OnePlus Buds 4 的名称 profile，未宣称 OPPO/realme 其他型号兼容。
-- **弱水时砂、小米/Redmi、vivo/iQOO 等仍为研究卡**，没有因为上述代码接入而升级为已支持。
+- **弱水时砂：首批 RoseLink/Ceramics U、Ceramics MK2 profile 已进入代码，真机待验收。** 依据 `wg2038/enn` README 的公开 RS Common V2 协议说明和 `AkiraLyu/ceramics-mk2-ctl` MIT 文档独立重写；`enn` 本身没有 LICENSE，不复制其代码。其他 Rose Technics 型号、小米/Redmi、vivo/iQOO 仍为研究卡。
 
 ## 建议的介入顺序
 
@@ -277,7 +277,7 @@ transparencyLevel: { values: [low, high], read: yes, write: yes, readback: yes }
 
 ### P2：先建立研究卡片，不承诺支持
 
-- **Rose Technics/弱水时砂**：先取得 `enn` 代码复用许可；若无许可，独立重写 CERAMICS-U 协议。补充 Furina/BudsFeel 只读电量适配。
+- **Rose Technics/弱水时砂**：Ceramics U/MK2 已按公开协议独立重写并进入实验代码；仍需真实设备完成连接、读回和重连门禁。其他 Earfree、琉璃 X、Astro、Furina、BudsFeel 不自动推断。
 - **Baseus**：从 BP1 Pro/Ultra 的 MIT 桌面协议开始，等待 Android 真机。
 - **JBL、Bose、Nothing/CMF、Pixel Buds、Sennheiser、Jabra**：以 PairFree 和各自协议资料为基线，等测试者和 Android transport 证据。
 - **小米/Redmi、vivo/iQOO、Haylou、魅族**：优先收集具体型号和官方 App 的脱敏协议报告；目前不足以做通用厂商适配器。

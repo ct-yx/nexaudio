@@ -9,8 +9,8 @@
 
 ## 当前执行基线（2026-12-20）
 
-- 本轮代码基线为 [`0d722c9`](https://github.com/ct-yx/nexaudio/commit/0d722c9af59994aaeea0b0a84e92e2c1e712fd4d)。
-- v3.0.10 Android Actions [`50583217053`](https://github.com/ct-yx/nexaudio/actions/runs/50583217053) 已成功；Pages 上一轮部署 [`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454) 仍成功。云端/静态门禁不替代 v3.0.10 新 APK 的真机视觉回归和新增厂商控制通道回归。
+- 本轮代码基线为 v3.0.11 本地修复中；上一提交 `531dac7` 的 Android Actions [`50586880054`](https://github.com/ct-yx/nexaudio/actions/runs/50586880054) 因 `OppoProtocol.kt` Kotlin 编译错误失败。
+- Pages 部署 [`50586879159`](https://github.com/ct-yx/nexaudio/actions/runs/50586879159) 成功。云端/静态门禁不替代 v3.0.11 APK 的真机视觉回归和新增厂商控制通道回归。
 - FreeBuds 6i 已确认连接和设置逻辑正常；上一版 UI 截图中的重叠、截断、底部覆盖和玻璃层次问题已修复，等待本轮 APK 回归。P1 测试矩阵见 [`REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
 
 | 当前阶段 | 状态 | 证据边界 |
@@ -20,7 +20,7 @@
 | P2 真机结果驱动的 UI 修正 | [x] | 提交 `583c93b` 修复视口、字体行高、模式标签和玻璃材质；新 APK 仍需回归 |
 | P3 性能与包体基线 | [ ] | 依赖同一台真机的启动、帧时间、内存和 APK 文件数据 |
 | P4 连接 API / 能力契约收口 | [ ] | 依赖 P1 发现的真实协议问题；现有语义接缝继续保留 |
-| P5 新型号与国产厂商扩展 | [~] | Huawei 上游型号、SOUNDPEATS H3、EDIFIER 三型号、QCY BLE 和一加 Buds 4 实验适配器已接入；Android 真机门禁全部未完成；OPPO/realme 其他型号、弱水时砂仍是研究卡 |
+| P5 新型号与国产厂商扩展 | [~] | Huawei 上游型号、SOUNDPEATS H3、EDIFIER 三型号、QCY BLE、一加 Buds 4 实验适配器和 RoseLink Ceramics U/MK2 profile 已接入；Android 真机门禁全部未完成；OPPO/realme 其他型号仍是研究卡 |
 | P6 发布与持续维护 | [ ] | 依赖 P2、P3、P4 的证据和复核清单 |
 
 ## 1. 这次重构解决什么问题
@@ -196,4 +196,4 @@ ui-contract
 ./gradlew --no-daemon clean test assembleDebug assembleRelease
 ```
 
-当前证据边界：Actions [50583217053](https://github.com/ct-yx/nexaudio/actions/runs/50583217053) 已在提交 0d722c9 上通过 Flutter 分析、UI contract、Gradle 测试并产出 v3.0.10 Debug/Release artifact；这证明云端构建链路和静态门禁通过，不证明 v3.0.10 APK 在真实 Android 设备上的视觉回归、后台重连、新增厂商兼容性或无障碍体验已验收。本机当前没有可用 adb 设备。
+当前证据边界：上一轮 Actions [50586880054](https://github.com/ct-yx/nexaudio/actions/runs/50586880054) 在提交 531dac7 上通过 Flutter 分析、UI contract、diff-check，但因 OppoProtocol.kt Kotlin 编译错误失败，没有产出 v3.0.11 APK；这证明错误已被定位，不证明 v3.0.11 在真实 Android 设备上的视觉回归、后台重连、新增厂商兼容性或无障碍体验已验收。本机当前没有可用 adb 设备。

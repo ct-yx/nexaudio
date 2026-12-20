@@ -14,6 +14,7 @@ import com.freebuds.controller.adapter.edifier.EdifierAdapter
 import com.freebuds.controller.adapter.huawei.HuaweiOpenFreebudsAdapter
 import com.freebuds.controller.adapter.qcy.QcyAdapter
 import com.freebuds.controller.adapter.oppo.OppoAdapter
+import com.freebuds.controller.adapter.rose.RoseLinkAdapter
 import com.freebuds.controller.adapter.huawei.protocol.HuaweiCommandExchange
 import com.freebuds.controller.adapter.huawei.protocol.HuaweiHandlerInitializationPolicy
 import com.freebuds.controller.adapter.soundpeats.SoundPeatsH3Adapter
@@ -193,6 +194,7 @@ class DeviceRepository : ConnectionManagerHost {
         EarbudAdapterRegistry.register(EdifierAdapter)
         EarbudAdapterRegistry.register(QcyAdapter)
         EarbudAdapterRegistry.register(OppoAdapter)
+        EarbudAdapterRegistry.register(RoseLinkAdapter)
     }
 
     // ── 前后台感知 ───────────────────────────────────────────────────────────

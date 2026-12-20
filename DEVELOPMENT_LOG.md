@@ -6,12 +6,12 @@
 
 ## 当前基线（2026-12-20）
 
-- 当前分支为 `codex/nexaudio-rebrand`，GitHub 默认分支保持一致；当前代码基线为 [`0d722c9`](https://github.com/ct-yx/nexaudio/commit/0d722c9af59994aaeea0b0a84e92e2c1e712fd4d)。
+- 当前分支为 codex/nexaudio-rebrand，GitHub 默认分支保持一致；当前开发基线为 v3.0.11，本地包含 OPPO 编译修复和 RoseLink Ceramics profile。
 - UI 修复提交为 [`583c93b`](https://github.com/ct-yx/nexaudio/commit/583c93b400084ce08299a784f6b86b8728d3db88)；多厂商适配提交为 `e8e9ffd`、`6a06a76`、`0d722c9`。
-- v3.0.10 Android 云端构建为 Actions [`50583217053`](https://github.com/ct-yx/nexaudio/actions/runs/50583217053)，对应提交 `0d722c9`，Flutter 分析、UI contract、Gradle 测试和 Debug/Release APK 全部成功。
-- Release APK 为 47,279,008 bytes，SHA-256=`10a7cd28cb7a9868fb8a349271509efdcd168cc1f36d0a614a379375356eb8f0`；该文件已下载核对，但尚未由用户手机完成新 UI 真机回归。
-- QCY BLE、SOUNDPEATS H3、EDIFIER 三条国产厂商协议线已进入代码；一加 Buds 4 已加入实验性 OPPO/一加/realme RFCOMM 适配器。它们都没有真机兼容结论。
-- Pages 部署为 [`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454)，内容基于版本切换前的文档基线。
+- 上一轮 Actions 50586880054 对提交 531dac7 失败；报告确认 Flutter 分析、UI contract、diff-check 通过，Gradle 仅因 OPPO 协议 Byte/Int 与 ByteArray.chunked 编译错误失败。
+- 上一轮 v3.0.10 Release APK 为 47,279,008 bytes，SHA-256=`10a7cd28cb7a9868fb8a349271509efdcd168cc1f36d0a614a379375356eb8f0`；该文件已下载核对，但不包含 v3.0.11 当前代码。
+- QCY BLE、SOUNDPEATS H3、EDIFIER 三条国产厂商协议线已进入代码；一加 Buds 4 已加入实验性 OPPO/一加/realme RFCOMM 适配器；RoseLink Ceramics U/MK2 已加入实验 profile。它们都没有真机兼容结论。
+- Pages 部署 50586879159 成功；本次 v3.0.11 文档将在下一次 Pages 发布后生效。
 - 本轮 Release APK 为 47,262,608 bytes，SHA-256=`336a717356208e68f894af2f5da97d36d33acc41ae538d84d2dde6963f82a0f`；Debug APK 为 147,822,223 bytes，SHA-256=`d5886055daea972f3e70baf949a085632db2108cabbfe1d654625a4541e5755d`。Debug 包含调试运行时，不能作为正式包体基线。
 - 本轮已将 `checkout`、`setup-java`、`cache`、`upload-artifact` 和 `setup-android` 升级到当前主线版本；该构建不再出现 Node.js 20 或 `setup-java@v4` 弃用警告。Android SDK、AGP、Kotlin 模板的独立弃用提示仍记录为后续工具链任务。
 - 你提供的 FreeBuds 6i 真机截图确认连接和设置逻辑正常，并暴露字体重叠、模式标签截断、底部导航覆盖和玻璃层次不足；本轮已修复对应 Flutter 布局、语义标签和玻璃材质路径。新 APK 尚未由该手机再次验收。
@@ -133,3 +133,11 @@
 - versionCode: 110
 - versionName: 3.0.10
 - tag: v3.0.10
+
+## v3.0.11 (2026-12-20)
+
+### 发布
+- 修复 OPPO/一加协议编译问题并接入 Rose Technics Ceramics 首批 profile
+- versionCode: 111
+- versionName: 3.0.11
+- tag: v3.0.11

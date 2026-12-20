@@ -4,7 +4,7 @@
 > 当前分支：`codex/nexaudio-rebrand`
 > GitHub 默认分支：`codex/nexaudio-rebrand`
 
-当前应用开发版本：v3.0.10 / versionCode 110。SoundPEATS H3、EDIFIER、QCY 和一加 Buds 4 实验适配器代码已接入；所有新增厂商仍待 Android 真机验收。
+当前应用开发版本：v3.0.11 / versionCode 111。SoundPEATS H3、EDIFIER、QCY、一加 Buds 4 实验适配器和 Rose Technics Ceramics 首批 profile 已接入；所有新增厂商仍待 Android 真机验收。
 
 这是当前 UI 重写的唯一状态入口。旧 Compose、玻璃渲染和壁纸路线只在
 [`DEVELOPMENT_LOG_LEGACY.md`](./DEVELOPMENT_LOG_LEGACY.md)、[`docs/UI_BASELINE.md`](./UI_BASELINE.md)
@@ -12,14 +12,15 @@
 
 ## 当前基线
 
-- 代码基线：0d722c9。
-- v3.0.10 云端构建：Actions [`50583217053`](https://github.com/ct-yx/nexaudio/actions/runs/50583217053)，成功，提交 `0d722c9`；Pages 仍沿用上一轮成功部署 [`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454)。
-- Release APK：47,279,008 bytes，SHA-256=10a7cd28cb7a9868fb8a349271509efdcd168cc1f36d0a614a379375356eb8f0；Debug APK 不能作为正式包体基线。
+- 代码基线：v3.0.11 本地修复中；上一提交 `531dac7` 的 Actions [`50586880054`](https://github.com/ct-yx/nexaudio/actions/runs/50586880054) 因 `OppoProtocol.kt` Kotlin 编译错误失败。
+- Pages 部署 [`50586879159`](https://github.com/ct-yx/nexaudio/actions/runs/50586879159) 成功。
+- 上一轮 v3.0.10 Release APK：47,279,008 bytes，SHA-256=10a7cd28cb7a9868fb8a349271509efdcd168cc1f36d0a614a379375356eb8f0；v3.0.11 尚未生成 APK，Debug APK 不能作为正式包体基线。
 - 连接和设置已由 FreeBuds 6i 真机确认；上一版截图发现的字体重叠、模式标签截断、底部覆盖和玻璃不可见问题已在提交 `583c93b` 修复。新 APK 的手机回归仍待用户安装后确认。
 - P1 验收路径和结果表见 [`REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
 
 ## 当前架构
 
+上一轮成功 artifact（提交 `0d722c9`，不能代表当前提交）：
 ```text
 Flutter prism_ui 页面
     ↓ 类型化快照 / 语义命令
@@ -51,15 +52,16 @@ EarbudConnectionManager / RFCOMM-SPP / 型号适配器
 | 底部空白布局修复 | `PrismScaffold.footInset` 使用导航栏高度；`PageScroll` 使用 `contentTopPadding` 和 `bottomInset` |
 | 耳机图标回归 | `flutter_ui/lib/src/widgets/ui.dart` 的 `EarbudIcon` 统一绘制双耳机和充电盒 |
 | 默认分支切换 | `gh repo view` 已确认默认分支为 `codex/nexaudio-rebrand` |
-| 真机截图驱动的布局修复 | `PageScroll` 视口边界、`ActionRow` 自适应高度、语义化模式标签、Liquid Glass 卡片/dock | 提交 `583c93b`；v3.0.10 APK 由 Actions `50583217053` 生成，尚待手机回归 |
+| 真机截图驱动的布局修复 | `PageScroll` 视口边界、`ActionRow` 自适应高度、语义化模式标签、Liquid Glass 卡片/dock | 提交 `583c93b`；下一包 v3.0.11 等待云端构建，尚待手机回归 |
 | SOUNDPEATS H3 原生协议接入 | `EarbudAdapter → EarbudSession → RfcommSppTransport`，独立 SoundPEATS 帧协议和写后读回 | 代码已接入 v3.0.10；依赖 OpenPeats MIT/H3 公开实测；Android 真机仍待验证 |
 | EDIFIER W820NB / W820NB Double Gold / W200BT Plus 原生协议接入 | 服务记录 RFCOMM、AA/BB/CC 帧编解码、型号能力过滤和写后读回 | 代码已接入 v3.0.10；依据 EdifierCtrl MIT 公开协议；Android 真机仍待验证 |
 | QCY BLE GATT 原生协议接入 | `BleGattTransport`、0xFF 帧编解码、MeloBuds Pro/HT08 能力表和写后读回 | 代码已接入 v3.0.10；依据 OpenQCY MIT 和 Quicky 公共协议；Android 真机仍待验证 |
-| OPPO/一加/realme RFCOMM 实验接入 | OPPO/一加/realme 帧编解码、一加 Buds 4 型号能力和 ANC/低延迟读回路径 | 代码已接入 v3.0.10；依据 QuickBuds 公共协议；只覆盖一加 Buds 4 实验 profile，Android 真机仍待验证 |
+| OPPO/一加/realme RFCOMM 实验接入 | OPPO/一加/realme 帧编解码、一加 Buds 4 型号能力和 ANC/低延迟读回路径 | 代码已接入 v3.0.11；依据 QuickBuds 公共协议；只覆盖一加 Buds 4 实验 profile，Android 真机仍待验证 |
+| Rose Technics / RoseLink 首批接入 | RS Common V2、RFCOMM channel 6、Ceramics U/MK2 型号 profile、ANC/等级/电量/EQ/佩戴开关/双设备/语言读写回读 | 代码已接入 v3.0.11；依据公开协议说明独立重写；`enn` 无许可证，不复制其代码；Android 真机仍待验证 |
 
 ## 云端构建证据
 
-v3.0.10 最新云端构建：Run [`50583217053`](https://github.com/ct-yx/nexaudio/actions/runs/50583217053)，提交 `0d722c9`，Flutter 分析、UI contract、Gradle 测试和 Debug/Release APK 全部成功。产物名称以 Actions 页面为准。
+v3.0.11 已修复已知 Gradle 编译错误，等待新的 Actions 生成安装包。上一轮 Run [`50586880054`](https://github.com/ct-yx/nexaudio/actions/runs/50586880054) 的报告确认 Flutter 分析、UI contract、diff-check 通过，Gradle 只在 `OppoProtocol.kt` 的 Byte/Int 类型和 `ByteArray.chunked` 兼容性处失败。
 
 ```text
 NexAudio-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
@@ -67,16 +69,16 @@ NexAudio-debug-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
 automated-test-report-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
 ```
 
-本次 v3.0.10 Release 安装包文件为 47,279,008 bytes；artifact ZIP 大小和 Debug 包体不能替代真机性能数据。
+上一轮 v3.0.10 Release APK 为 47,279,008 bytes；该包不含 RoseLink 和 OPPO 编译修复，不能作为 v3.0.11 安装包或性能结论。
 
-云端构建证明 v3.0.10 源码能通过 Flutter 分析、静态契约、JVM 测试和 Android Debug/Release 打包。
+上一轮云端构建证明 v3.0.10 源码能通过 Flutter 分析、静态契约、JVM 测试和 Android Debug/Release 打包；v3.0.11 仍需新的 Actions 结果。
 
 ## 待完成
 
-1. 在 FreeBuds 6i 真机安装本轮 Release APK，检查所有页面的底部安全区、字体、模式标签和 Liquid Glass。
+1. 等待 v3.0.11 Actions 成功后，在 FreeBuds 6i 真机安装 Release APK，检查所有页面的底部安全区、字体、模式标签和 Liquid Glass。
 2. 使用 FreeBuds 6i 完成扫描、连接、断开、后台重连、ANC/音频/手势读回和日志导出路径。
 3. 对 SOUNDPEATS H3、EDIFIER 三个型号、QCY MeloBuds Pro/HT08 和一加 Buds 4 分别收集 Android 连接、能力和写后读回实测日志。
-4. 上述适配器已进入生产代码，但还没有真机连接、读回和重连报告。
+4. 上述适配器已进入生产代码，但还没有真机连接、读回和重连报告；RoseLink 仅先收录 Ceramics U/MK2，其他 Rose Technics 型号不自动推断。
 5. 单 APK 当前包含 Flutter Engine、Dart AOT 和多 ABI 原生库；包体优化（ABI 分包或按 ABI 发布）另开任务处理，本轮没有把它误记为已完成。
 
 ## 文档使用规则
