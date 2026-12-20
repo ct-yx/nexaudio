@@ -84,7 +84,7 @@ object QcyAdapter : EarbudAdapter {
     fun profileFor(name: String?): Profile? {
         val normalized = name.orEmpty().trim().uppercase()
         if (normalized.isBlank()) return null
-        if (normalized.contains("QCY") && (normalized.contains("MELOBUDS PRO") || normalized.contains("HT08"))) {
+        if (normalized.contains("MELOBUDS PRO") || normalized == "HT08" || normalized.startsWith("HT08 ")) {
             return Profile.MELOBUDS_PRO
         }
         return if (
