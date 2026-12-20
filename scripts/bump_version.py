@@ -7,6 +7,7 @@ Usage:
 This script updates:
 - app/build.gradle.kts
 - app/src/main/res/values/strings.xml
+- flutter_ui/pubspec.yaml
 - README.md
 - README_EN.md
 - docs/index.html
@@ -59,6 +60,10 @@ def main() -> int:
     s = replace_regex(s, r'<string name="version_name">[^<]+</string>', f'<string name="version_name">{version}</string>')
     write("app/src/main/res/values/strings.xml", s)
 
+    s = read("flutter_ui/pubspec.yaml")
+    s = replace_regex(s, r"(?m)^version: [^+]+\+\d+$", f"version: {version}+{code}")
+    write("flutter_ui/pubspec.yaml", s)
+
     # README / docs: update only the current-version markers. Do not rewrite
     # historical version references in feature notes or compatibility tables.
     markers = {
@@ -85,6 +90,7 @@ def main() -> int:
     s = replace_regex(s, r"- \*\*v[\d.]+\*\* \(versionCode=\d+, \d{4}-\d{2}-\d{2}\)", f"- **{tag}** (versionCode={code}, {today})")
     s = replace_regex(s, r"versionCode=\d+, versionName=\"[\d.]+\"", f"versionCode={code}, versionName=\"{version}\"")
     s = replace_regex(s, r"version_name=[\d.]+", f"version_name={version}")
+    s = replace_regex(s, r"\| `flutter_ui/pubspec\.yaml` \| version=[^|]+ \|", f"| `flutter_ui/pubspec.yaml` | version={version}+{code} |")
     s = replace_regex(s, r"\| `README\.md` \| v[\d.]+ \|", f"| `README.md` | {tag} |")
     s = replace_regex(s, r"\| `README_EN\.md` \| v[\d.]+ \|", f"| `README_EN.md` | {tag} |")
     s = replace_regex(s, r"\| `DEVELOPMENT_LOG\.md` \| [^|]+ \|", f"| `DEVELOPMENT_LOG.md` | {tag}（当前 UI 重构日志） |")

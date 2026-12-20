@@ -36,11 +36,12 @@
 |------|--------|
 | `app/build.gradle.kts` | versionCode=109, versionName="3.0.9" |
 | `app/src/main/res/values/strings.xml` | version_name=3.0.9 |
+| `flutter_ui/pubspec.yaml` | version=3.0.9+109 |
 | `README.md` | v3.0.9 |
 | `README_EN.md` | v3.0.9 |
 | `DEVELOPMENT_LOG.md` | v3.0.9（当前 UI 重构日志） |
 | `docs/DEVELOPMENT_LOG_LEGACY.md` | 旧版本和旧 UI 归档 |
-| `docs/update.json` | v4.6.0 / versionCode=103（当前公开稳定包） |
+| `docs/update.json` | v4.6.0 / versionCode=103（当前公开稳定包；3.0.9 尚未发布为稳定 Release） |
 
 ## 一键版本更新脚本
 
@@ -64,7 +65,7 @@ python3 scripts/bump_version.py <versionName> <versionCode> "修复说明"
 
 | 版本 | Code | 日期 | 主要变更 |
 |------|------|------|---------|
-| v3.0.9 | 109 | 2026-12-20 | 接入 SOUNDPEATS H3 原生 RFCOMM 适配器并收口多厂商 Session 边界 |
+| v3.0.9 | 109 | 2026-12-20 | 接入 SOUNDPEATS H3 与 EDIFIER 原生 RFCOMM 适配器，统一 Flutter/Android 版本线 |
 | v3.0.8 | 108 | 2026-12-20 | NexAudio 品牌重构与 Flutter prism_ui 新 UI 开发基线 |
 | v4.7.3 | 107 | 2026-08-27 | 修复壁纸硬件位图在软件 Canvas 下崩溃，统一软件位图绘制路径 |
 | v4.7.2 | 106 | 2026-08-27 | 壁纸/AGSL 崩溃恢复安全模式与诊断导出保护 |

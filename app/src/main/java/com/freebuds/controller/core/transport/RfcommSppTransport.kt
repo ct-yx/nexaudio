@@ -140,6 +140,7 @@ class RfcommSppTransport(
                         RfcommSocketBridge.connect(
                             device = device,
                             port = config.channel,
+                            serviceUuid = config.serviceUuid,
                             logTag = "Transport",
                             onDiscoveryChecked = onDiscoveryChecked,
                         )

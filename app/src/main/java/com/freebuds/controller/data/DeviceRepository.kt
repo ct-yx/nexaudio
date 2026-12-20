@@ -10,6 +10,7 @@ import android.content.SharedPreferences
 import android.os.SystemClock
 import androidx.core.content.FileProvider
 import com.freebuds.controller.brand.BrandIdentity
+import com.freebuds.controller.adapter.edifier.EdifierAdapter
 import com.freebuds.controller.adapter.huawei.HuaweiOpenFreebudsAdapter
 import com.freebuds.controller.adapter.huawei.protocol.HuaweiCommandExchange
 import com.freebuds.controller.adapter.huawei.protocol.HuaweiHandlerInitializationPolicy
@@ -187,6 +188,7 @@ class DeviceRepository : ConnectionManagerHost {
     init {
         EarbudAdapterRegistry.register(HuaweiOpenFreebudsAdapter)
         EarbudAdapterRegistry.register(SoundPeatsH3Adapter)
+        EarbudAdapterRegistry.register(EdifierAdapter)
     }
 
     // ── 前后台感知 ───────────────────────────────────────────────────────────

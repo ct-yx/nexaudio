@@ -6,6 +6,7 @@ import com.freebuds.controller.util.LogBuffer
 import java.io.InputStream
 import java.io.OutputStream
 import java.lang.reflect.Method
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -25,7 +26,8 @@ object RfcommSocketBridge {
     )
 
     private data class DeviceMethods(
-        val createRfcommSocket: Method,
+        val createRfcommSocket: Method?,
+        val createRfcommSocketToServiceRecord: Method?,
     )
 
     private data class SocketMethods(
@@ -41,6 +43,7 @@ object RfcommSocketBridge {
     fun connect(
         device: BluetoothDevice,
         port: Int,
+        serviceUuid: UUID? = null,
         logTag: String,
         onDiscoveryChecked: ((wasDiscovering: Boolean) -> Unit)? = null,
     ): ConnectedSocket {
@@ -49,14 +52,30 @@ object RfcommSocketBridge {
         val startedAt = System.currentTimeMillis()
         val deviceMethods = deviceMethodCache.getOrPut(device.javaClass) {
             DeviceMethods(
-                createRfcommSocket = device.javaClass.getMethod(
-                    "createRfcommSocket",
-                    Int::class.javaPrimitiveType,
-                )
+                createRfcommSocket = runCatching {
+                    device.javaClass.getMethod(
+                        "createRfcommSocket",
+                        Int::class.javaPrimitiveType,
+                    )
+                }.getOrNull(),
+                createRfcommSocketToServiceRecord = runCatching {
+                    device.javaClass.getMethod(
+                        "createRfcommSocketToServiceRecord",
+                        UUID::class.java,
+                    )
+                }.getOrNull(),
             )
         }
 
-        val socket = deviceMethods.createRfcommSocket.invoke(device, port)
+        val socket = if (serviceUuid != null) {
+            val method = deviceMethods.createRfcommSocketToServiceRecord
+                ?: error("BluetoothDevice service-record RFCOMM API unavailable")
+            method.invoke(device, serviceUuid)
+        } else {
+            val method = deviceMethods.createRfcommSocket
+                ?: error("BluetoothDevice channel RFCOMM API unavailable")
+            method.invoke(device, port)
+        }
         val socketMethods = socketMethodCache.getOrPut(socket.javaClass) {
             SocketMethods(
                 connect = socket.javaClass.getMethod("connect"),

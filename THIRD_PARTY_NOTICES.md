@@ -52,3 +52,22 @@ modify, merge, publish, distribute, sublicense, and/or sell copies of the Softwa
 
 The H3 implementation remains marked as awaiting Android real-device validation. OpenPeats
 research evidence does not by itself prove compatibility of this application build.
+
+## EdifierCtrl protocol reference
+
+The Edifier W820NB / W820NB Double Gold / W200BT Plus adapter is an independent Kotlin
+implementation based on the public frame format, command vectors and model profiles documented
+by [EdifierCtrl](https://github.com/azazo1/EdifierCtrl), commit 46311a244fb8149708079b253fd04b1aeef66c8c (MIT License). This
+repository does not copy EdifierCtrl source or its Rust crates. The adapter keeps the Edifier
+AA/BB/CC codec, service-record RFCOMM endpoint and model capability filtering in
+app/src/main/java/com/freebuds/controller/adapter/edifier/.
+
+Copyright (c) EdifierCtrl contributors
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+and associated documentation files, to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, subject to including the copyright and permission notice.
+
+The Edifier adapter is code-complete for the documented protocol boundary but is awaiting
+Android real-device connection and read-back validation. The EdifierCtrl research evidence alone
+does not prove compatibility of this application build.

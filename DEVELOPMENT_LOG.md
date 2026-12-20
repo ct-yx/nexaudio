@@ -7,8 +7,8 @@
 ## 当前基线（2026-12-20）
 
 - 当前分支为 `codex/nexaudio-rebrand`，GitHub 默认分支保持一致；代码与品牌资产基线为 [`cbd9c0a`](https://github.com/ct-yx/nexaudio/commit/cbd9c0a5296a49cb2ad746b535a1d90a713989fd)（`fix: fit brand icons from original PNG`）。
-- 最新代码提交为 [`583c93b`](https://github.com/ct-yx/nexaudio/commit/583c93b400084ce08299a784f6b86b8728d3db88)（`fix: repair Flutter layout and glass surfaces`）。
-- 当前应用开发版本为 `v3.0.9 / versionCode 109`。版本切换前的 Android 云端构建为 Actions [`50506813363`](https://github.com/ct-yx/nexaudio/actions/runs/50506813363)，对应 `v4.7.3 / 107`；SoundPEATS H3 适配器代码已接入；新包仍等待下一次 Actions 构建。
+- 此前 UI 修复提交为 [`583c93b`](https://github.com/ct-yx/nexaudio/commit/583c93b400084ce08299a784f6b86b8728d3db88)；最新代码提交为 [`24187dc`](https://github.com/ct-yx/nexaudio/commit/24187dc73ce5d9aa4170502a9fb023be5213a22f)。
+- v3.0.9 Android 云端构建为 Actions [`50574088264`](https://github.com/ct-yx/nexaudio/actions/runs/50574088264)，对应提交 `24187dc`，Debug/Release artifact 已生成；SoundPEATS H3 与 EDIFIER 仍等待真机验收。
 - Pages 部署为 [`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454)，内容基于版本切换前的文档基线。
 - 本轮 Release APK 为 47,262,608 bytes，SHA-256=`336a717356208e68f894af2f5da97d36d33acc41ae538d84d2dde6963f82a0f`；Debug APK 为 147,822,223 bytes，SHA-256=`d5886055daea972f3e70baf949a085632db2108cabbfe1d654625a4541e5755d`。Debug 包含调试运行时，不能作为正式包体基线。
 - 本轮已将 `checkout`、`setup-java`、`cache`、`upload-artifact` 和 `setup-android` 升级到当前主线版本；该构建不再出现 Node.js 20 或 `setup-java@v4` 弃用警告。Android SDK、AGP、Kotlin 模板的独立弃用提示仍记录为后续工具链任务。
@@ -114,6 +114,7 @@
 - 版本线继续使用 3.0.x，当前开发版本为 v3.0.9 / versionCode 109。
 - EarbudAdapter 增加可选的原生 EarbudSession 创建入口；Huawei 继续走兼容桥，第三方协议不再伪装成 Huawei Handler。
 - 新增 SOUNDPEATS H3 的 RFCOMM/SPP 帧编码、增量解码、读重试、单次写入和写后读回路径。
+- 新增 EDIFIER W820NB / W820NB Double Gold / W200BT Plus 的服务记录 RFCOMM、AA/BB/CC 帧编解码、型号能力过滤和写后读回路径。
 - H3 当前暴露设备信息、电量、ANC 模式、ANC 子模式、游戏/低延迟和双设备能力；透传等级、佩戴、手势和 EQ 不在本轮伪装为已支持。
 - 代码接入证据来自 OpenPeats MIT 仓库和 H3 S5_20250605_V0.4.9 的公开实测记录；Android 真机连接、读回和重连仍待验证。
 - versionCode: 109
