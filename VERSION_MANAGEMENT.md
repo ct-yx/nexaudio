@@ -4,7 +4,7 @@
 
 ## 当前版本
 - **当前正式发布：v4.6.0** (versionCode=103, 2026-08-18；标准 Material 3 UI、普通壁纸背景和深色模式亮度处理已发布)
-- **当前开发测试：v3.0.11** (versionCode=111；`codex/nexaudio-rebrand` 的当前开发基线；真机验收状态按 UI_REWRITE_STATUS.md 更新)
+- **当前开发测试：v3.0.12** (versionCode=112；`codex/nexaudio-rebrand` 的当前开发基线；真机验收状态按 UI_REWRITE_STATUS.md 更新)
 - **版本线说明：3.0.x**（v3.0.0 至 v3.0.7 为历史标签；3.0.8 起作为 NexAudio UI/品牌重构开发线，后续功能增量继续递增 patch，versionCode 始终单调递增）
 - **上一公开版本：v4.3.10** (versionCode=98, 2026-08-14；BT 重构后的首个大版本，BT-0 至 BT-4 已完成，BT-4 定向实机门已通过)
 
@@ -22,6 +22,7 @@
 - 3.0.10：QCY BLE GATT 与一加 Buds 4 实验性 OPPO/一加/realme RFCOMM 适配器。
 - 3.0.11：修复 OPPO/一加协议 Kotlin 编译问题，接入 Rose Technics Ceramics U/MK2 实验 profile。
 - 后续只在代码能力、连接 API 或 UI 验收结果形成可追溯变更时增加 patch 号；纯文档修订不增加版本号。
+- 3.0.12：接入 Baseus Bass BP1 Pro 实验适配器；只开放已由公开协议资料覆盖的能力，等待 Android 真机读回验收。
 - docs/update.json 继续指向当前公开稳定版 v4.6.0，直到 3.0.x 完成真机验收并创建正式 Release。
 
 ## 文档同步记录
@@ -43,14 +44,14 @@
 
 | 位置 | 当前值 |
 |------|--------|
-| `app/build.gradle.kts` | versionCode=111, versionName="3.0.11" |
-| `app/src/main/res/values/strings.xml` | version_name=3.0.11 |
-| `flutter_ui/pubspec.yaml` | version=3.0.11+111 |
-| `README.md` | v3.0.11 |
-| `README_EN.md` | v3.0.11 |
-| `DEVELOPMENT_LOG.md` | v3.0.11（当前 UI 重构日志） |
+| `app/build.gradle.kts` | versionCode=112, versionName="3.0.12" |
+| `app/src/main/res/values/strings.xml` | version_name=3.0.12 |
+| `flutter_ui/pubspec.yaml` | version=3.0.12+112 |
+| `README.md` | v3.0.12 |
+| `README_EN.md` | v3.0.12 |
+| `DEVELOPMENT_LOG.md` | v3.0.12（当前 UI 重构日志） |
 | `docs/DEVELOPMENT_LOG_LEGACY.md` | 旧版本和旧 UI 归档 |
-| `docs/update.json` | v4.6.0 / versionCode=103（当前公开稳定包；3.0.11 尚未发布为稳定 Release） |
+| `docs/update.json` | v4.6.0 / versionCode=103（当前公开稳定包；3.0.12 尚未发布为稳定 Release） |
 
 ## 一键版本更新脚本
 
@@ -74,6 +75,7 @@ python3 scripts/bump_version.py <versionName> <versionCode> "修复说明"
 
 | 版本 | Code | 日期 | 主要变更 |
 |------|------|------|---------|
+| v3.0.12 | 112 | 2026-12-20 | 接入 Baseus Bass BP1 Pro 实验适配器并继续扩展 3.0.x 厂商路线 |
 | v3.0.11 | 111 | 2026-12-20 | 修复 OPPO/一加协议编译问题并接入 Rose Technics Ceramics 首批 profile |
 | v3.0.10 | 110 | 2026-12-20 | 新增 QCY BLE GATT 协议适配层，继续保持 3.0.x 开发版本线 |
 | v3.0.9 | 109 | 2026-12-20 | 接入 SOUNDPEATS H3 与 EDIFIER 原生 RFCOMM 适配器，统一 Flutter/Android 版本线 |

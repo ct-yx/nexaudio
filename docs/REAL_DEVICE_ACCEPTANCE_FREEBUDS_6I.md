@@ -13,8 +13,8 @@
 | ROM / 蓝牙栈备注 |  |
 | 耳机型号 | HUAWEI FreeBuds 6i |
 | 耳机固件 |  |
-| App 版本 / versionCode | v3.0.11 / 111 |
-| 安装包来源 | 待 v3.0.11/111 Actions 成功后填写；上一轮 v3.0.10/110 artifact 不能代表当前提交 |
+| App 版本 / versionCode | v3.0.12 / 112 |
+| 安装包来源 | 待 v3.0.12/112 Actions 成功后填写；上一轮 v3.0.11/111 artifact 只能作为代码基线证据 |
 | 测试日期 |  |
 | 测试人 |  |
 

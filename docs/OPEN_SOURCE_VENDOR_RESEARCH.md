@@ -259,6 +259,7 @@ transparencyLevel: { values: [low, high], read: yes, write: yes, readback: yes }
 - **QCY：代码已接入，真机待验收。** QCY BLE GATT 适配器已独立实现，首批 profile 为 MeloBuds Pro / HT08；依据 OpenQCY MIT 客户端和 Quicky 公共协议说明，不复制 Quicky 源码。
 - **OPPO/一加/realme：一加 Buds 4 实验代码已接入，真机待验收。** 依据 QuickBuds GPL-3.0-or-later 项目的公开 OPPO-PROTOCOL.md 独立实现，当前只注册 OnePlus Buds 4 的名称 profile，未宣称 OPPO/realme 其他型号兼容。
 - **弱水时砂：首批 RoseLink/Ceramics U、Ceramics MK2 profile 已进入代码，真机待验收。** 依据 `wg2038/enn` README 的公开 RS Common V2 协议说明和 `AkiraLyu/ceramics-mk2-ctl` MIT 文档独立重写；`enn` 本身没有 LICENSE，不复制其代码。其他 Rose Technics 型号、小米/Redmi、vivo/iQOO 仍为研究卡。
+- **Baseus Bass BP1 Pro：代码已接入，真机待验收。** 本项目新增独立 BaseusBp1ProAdapter、BaseusBp1ProSession 和 AA/BA SPP 编解码；依据 `elaxptr/baseus-desktop` 与 `ryann-g/bp1pro-linux` 的 MIT 公开协议资料独立重写，固定 RFCOMM channel 1，当前只开放电量推送、ANC 模式/等级、低延迟、自动暂停和佩戴状态。BP1 Ultra BLE 需要另一条已确认的 GATT profile，不能由 BP1 Pro 推断。
 
 ## 建议的介入顺序
 
@@ -278,7 +279,7 @@ transparencyLevel: { values: [low, high], read: yes, write: yes, readback: yes }
 ### P2：先建立研究卡片，不承诺支持
 
 - **Rose Technics/弱水时砂**：Ceramics U/MK2 已按公开协议独立重写并进入实验代码；仍需真实设备完成连接、读回和重连门禁。其他 Earfree、琉璃 X、Astro、Furina、BudsFeel 不自动推断。
-- **Baseus**：从 BP1 Pro/Ultra 的 MIT 桌面协议开始，等待 Android 真机。
+- **Baseus**：BP1 Pro 已进入实验代码，下一步是 Android 真机连接、状态读取、写后读回和断线重连；BP1 Ultra 仍等待独立 GATT 证据。
 - **JBL、Bose、Nothing/CMF、Pixel Buds、Sennheiser、Jabra**：以 PairFree 和各自协议资料为基线，等测试者和 Android transport 证据。
 - **小米/Redmi、vivo/iQOO、Haylou、魅族**：优先收集具体型号和官方 App 的脱敏协议报告；目前不足以做通用厂商适配器。
 

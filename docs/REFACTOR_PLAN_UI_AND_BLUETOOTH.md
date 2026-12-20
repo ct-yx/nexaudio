@@ -9,8 +9,8 @@
 
 ## 当前执行基线（2026-12-20）
 
-- 本轮代码基线为 v3.0.11 修复提交待推送；Actions [`50589731863`](https://github.com/ct-yx/nexaudio/actions/runs/50589731863) 已通过 Kotlin 编译和 APK 打包，但因 `OppoProtocolTest` 两个 ByteArray 解析断言失败而未生成可交付 Release APK。
-- Pages 部署 [`50586879159`](https://github.com/ct-yx/nexaudio/actions/runs/50586879159) 成功。云端/静态门禁不替代 v3.0.11 APK 的真机视觉回归和新增厂商控制通道回归。
+- 本轮代码基线为 v3.0.12，已接入 Baseus Bass BP1 Pro 实验适配器；最新成功的 v3.0.11 Actions [`50590522659`](https://github.com/ct-yx/nexaudio/actions/runs/50590522659) 已通过 Flutter、UI contract、Gradle 测试和 Debug/Release APK。
+- Pages 部署 [`50590521094`](https://github.com/ct-yx/nexaudio/actions/runs/50590521094) 成功。云端/静态门禁不替代 v3.0.12 APK 的真机视觉回归和新增厂商控制通道回归。
 - FreeBuds 6i 已确认连接和设置逻辑正常；上一版 UI 截图中的重叠、截断、底部覆盖和玻璃层次问题已修复，等待本轮 APK 回归。P1 测试矩阵见 [`REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
 
 | 当前阶段 | 状态 | 证据边界 |
@@ -20,7 +20,7 @@
 | P2 真机结果驱动的 UI 修正 | [x] | 提交 `583c93b` 修复视口、字体行高、模式标签和玻璃材质；新 APK 仍需回归 |
 | P3 性能与包体基线 | [ ] | 依赖同一台真机的启动、帧时间、内存和 APK 文件数据 |
 | P4 连接 API / 能力契约收口 | [ ] | 依赖 P1 发现的真实协议问题；现有语义接缝继续保留 |
-| P5 新型号与国产厂商扩展 | [~] | Huawei 上游型号、SOUNDPEATS H3、EDIFIER 三型号、QCY BLE、一加 Buds 4 实验适配器和 RoseLink Ceramics U/MK2 profile 已接入；Android 真机门禁全部未完成；OPPO/realme 其他型号仍是研究卡 |
+| P5 新型号与国产厂商扩展 | [~] | Huawei 上游型号、SOUNDPEATS H3、EDIFIER 三型号、QCY BLE、Baseus BP1 Pro、一加 Buds 4 实验适配器和 RoseLink Ceramics U/MK2 profile 已接入；Android 真机门禁全部未完成；OPPO/realme 其他型号、小米/Redmi、vivo/iQOO 仍是研究卡 |
 | P6 发布与持续维护 | [ ] | 依赖 P2、P3、P4 的证据和复核清单 |
 
 ## 1. 这次重构解决什么问题
@@ -196,4 +196,4 @@ ui-contract
 ./gradlew --no-daemon clean test assembleDebug assembleRelease
 ```
 
-当前证据边界：Actions [50589731863](https://github.com/ct-yx/nexaudio/actions/runs/50589731863) 在提交 864c6fc 上通过 Flutter 分析、UI contract、diff-check、Kotlin 编译和 APK 打包，但因 `OppoProtocolTest` 两个解析断言失败而未生成可交付 Release APK；这证明测试失败原因已定位，不证明 v3.0.11 在真实 Android 设备上的视觉回归、后台重连、新增厂商兼容性或无障碍体验已验收。本机当前没有可用 adb 设备。
+当前证据边界：Actions [50590522659](https://github.com/ct-yx/nexaudio/actions/runs/50590522659) 在提交 033de86 上通过 Flutter 分析、UI contract、diff-check、Kotlin 编译、JVM 测试和 Debug/Release APK 打包；这证明 v3.0.11 的代码可以通过云端门禁，不证明 v3.0.12 Baseus 代码、真实 Android 设备上的视觉回归、后台重连、新增厂商兼容性或无障碍体验已验收。本机当前没有可用 adb 设备。

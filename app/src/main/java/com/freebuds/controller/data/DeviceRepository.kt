@@ -10,6 +10,7 @@ import android.content.SharedPreferences
 import android.os.SystemClock
 import androidx.core.content.FileProvider
 import com.freebuds.controller.brand.BrandIdentity
+import com.freebuds.controller.adapter.baseus.BaseusBp1ProAdapter
 import com.freebuds.controller.adapter.edifier.EdifierAdapter
 import com.freebuds.controller.adapter.huawei.HuaweiOpenFreebudsAdapter
 import com.freebuds.controller.adapter.qcy.QcyAdapter
@@ -190,6 +191,7 @@ class DeviceRepository : ConnectionManagerHost {
 
     init {
         EarbudAdapterRegistry.register(HuaweiOpenFreebudsAdapter)
+        EarbudAdapterRegistry.register(BaseusBp1ProAdapter)
         EarbudAdapterRegistry.register(SoundPeatsH3Adapter)
         EarbudAdapterRegistry.register(EdifierAdapter)
         EarbudAdapterRegistry.register(QcyAdapter)

@@ -22,7 +22,7 @@
 </p>
 
 > **Current development branch: `codex/nexaudio-rebrand`**
-> **Current development version: v3.0.11 / versionCode 111**
+> **Current development version: v3.0.12 / versionCode 112**
 > **Current public stable version: v4.6.0 / versionCode 103**
 > The old Compose pages were removed from the production graph. The new presentation layer is rebuilt with Flutter Add-to-App and `prism_ui`.
 > RFCOMM/SPP, model adapters, the foreground connection service and system tile remain native and are exposed through typed snapshots and semantic commands.
@@ -49,7 +49,7 @@ Use the group to discuss usage, submit crash reports, report compatibility issue
 ## Current development stage
 
 - The Flutter pages, native UI interface and unified `EarbudRuntime` command seam are in place.
-- v3.0.11 fixes the previous OPPO protocol Kotlin compilation errors and is waiting for a new GitHub Actions APK; the previous Flutter, UI contract, and diff-check stages passed, while the Gradle failure is recorded in [`UI_REWRITE_STATUS.md`](./docs/UI_REWRITE_STATUS.md).
+- v3.0.12 adds an experimental Baseus Bass BP1 Pro adapter. The latest successful v3.0.11 cloud build is Actions [50590522659](https://github.com/ct-yx/nexaudio/actions/runs/50590522659); its Release APK is 47,295,380 bytes with SHA-256 `88c2d316e8fab2c04285489ce3ead6d22bf3bee4ecf5dce44f08e517b1435c3b`.
 - The verified Release APK is 47,279,008 bytes with SHA-256 10a7cd28cb7a9868fb8a349271509efdcd168cc1f36d0a614a379375356eb8f0.
 - The current toolchain is Flutter 3.47.0, AGP 9.1.0, Gradle 9.3.1, and Kotlin 2.4.0. `prism_ui v0.1.3` is vendored with the Flutter 3.47 compatibility imports. The verified Release APK SHA-256 is recorded above.
 - Startup, scan, connection, read-back and background reconnect still need verification with the new APK on the FreeBuds 6i baseline; see [`docs/REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./docs/REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md).
@@ -99,6 +99,7 @@ Older test videos and screenshots have been temporarily removed from the current
 | QCY MeloBuds Pro / HT08 | Code integrated / real-device pending | BLE GATT adapter; device info, battery, ANC, low latency, auto-pause and multipoint; other QCY models remain experimental |
 | OnePlus Buds 4 | Experimental code integrated / real-device pending | OPPO/OnePlus/realme RFCOMM adapter; currently exposes device info, battery, wearing, ANC and low latency only; this does not claim the whole OPPO/realme family |
 | Rose Technics Ceramics U / Ceramics MK2 | Experimental code integrated / real-device pending | RoseLink RS Common V2 over RFCOMM channel 6; device info, battery, ANC/levels, auto-pause, game mode, EQ, multipoint and voice language are capability filtered; other Rose Technics models are not inferred |
+| Baseus Bass BP1 Pro | Experimental code integrated / real-device pending | Independent MIT-derived protocol implementation over RFCOMM channel 1; battery, ANC mode/level, low latency, auto-pause and wearing state; BP1 Ultra is not inferred |
 | HUAWEI FreeBuds 7i | Temporary conservative profile, full adaptation pending | A reduced capability table lowers initialization pressure and hides the unverified auto-pause option; full adaptation needs more hardware logs |
 | HUAWEI FreeBuds 5i | Capability table ready, needs testing | ANC, ANC level, gestures, sound preference, low-latency |
 | HUAWEI FreeBuds 3 | Upstream profile migrated, Android testing pending | Battery, wear detection, double-tap actions, voice language; SPP channel 1 |

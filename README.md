@@ -22,7 +22,7 @@
 </p>
 
 > **当前开发分支：`codex/nexaudio-rebrand`**
-> **当前开发版本：v3.0.11 / versionCode 111**
+> **当前开发版本：v3.0.12 / versionCode 112**
 > **当前公开稳定版：v4.6.0 / versionCode 103**
 > 旧 Compose 页面已从生产代码删除，新的界面使用 Flutter Add-to-App + `prism_ui` 完全重写。
 > 连接服务、RFCOMM/SPP 协议和型号适配器保留在原生层，并通过类型化快照与语义命令提供给新 UI。
@@ -49,8 +49,8 @@ QQ 交流群：**1158933825**
 ## 当前开发阶段
 
 - Flutter 页面、原生 UI 接口和统一 `EarbudRuntime` 命令入口已建立。
-- v3.0.11 已修复上一轮 OPPO 协议 Kotlin 编译错误，等待 GitHub Actions 重新生成 APK；上一轮 Flutter、UI contract 和 diff-check 通过，Gradle 失败原因已记录在 [`UI_REWRITE_STATUS.md`](./docs/UI_REWRITE_STATUS.md)。
-- 上一轮 v3.0.10 Release APK 已核对：47,279,008 bytes，SHA-256=10a7cd28cb7a9868fb8a349271509efdcd168cc1f36d0a614a379375356eb8f0；它不包含当前 v3.0.11 代码。
+- v3.0.12 接入 Baseus Bass BP1 Pro 实验适配器；最新一次成功的 v3.0.11 云端构建为 Actions [50590522659](https://github.com/ct-yx/nexaudio/actions/runs/50590522659)，Release APK 为 47,295,380 bytes，SHA-256=`88c2d316e8fab2c04285489ce3ead6d22bf3bee4ecf5dce44f08e517b1435c3b`。
+- v3.0.12 仍需新的 Actions 构建；云端构建、静态 contract 和 APK 打包不等于新增厂商真机兼容。
 - 当前工具链为 Flutter 3.47.0、AGP 9.1.0、Gradle 9.3.1、Kotlin 2.4.0；`prism_ui v0.1.3` 已固定到仓库内并补齐 Flutter 3.47 导入。当前产物从 Actions artifact 获取，Release APK 的 SHA-256 已在上方记录。
 - 真机启动、扫描、连接、设置读回和后台重连仍需用 Actions artifact 在 Android 设备上验收；当前本机没有连接设备。验收基线为 FreeBuds 6i，详见 [`docs/REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./docs/REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
 - GitHub 默认分支已经切换为 `codex/nexaudio-rebrand`；旧分支保留。
@@ -99,6 +99,7 @@ NexAudio｜声域是一个第三方、开源、离线的多厂商耳机控制面
 | QCY MeloBuds Pro / HT08 | 代码已接入 / 真机待验收 | BLE GATT 适配器；设备信息、电量、ANC、低延迟、自动暂停、双设备；其他 QCY 型号只按实验 profile 处理 |
 | OnePlus Buds 4 | 实验代码已接入 / 真机待验收 | OPPO/一加/realme RFCOMM 适配器；目前只开放设备信息、电量、佩戴、ANC 和低延迟，不代表 OPPO/realme 全系列兼容 |
 | Rose Technics Ceramics U / Ceramics MK2（弱水时砂） | 实验代码已接入 / 真机待验收 | RoseLink RS Common V2、RFCOMM channel 6；设备信息、电量、ANC/等级、自动暂停、游戏模式、EQ、双设备和语音语言按能力表开放；其他 Rose Technics 型号不自动推断 |
+| Baseus Bass BP1 Pro | 实验代码已接入 / 真机待验收 | MIT 公开协议独立重写；RFCOMM channel 1，当前开放电量、ANC 模式/等级、低延迟、自动暂停和佩戴状态；BP1 Ultra 暂不推断兼容 |
 | HUAWEI FreeBuds 7i | 临时保守适配，待完整适配 | 保留保守能力表以降低初始化压力，并隐藏未确认可用的自动暂停选项；完整适配需要更多实机日志 |
 | HUAWEI FreeBuds 5i | 已适配能力表，待更多实测 | 支持 ANC、ANC 强度、手势、音质偏好、低延迟等能力 |
 | HUAWEI FreeBuds 3 | 已迁移上游能力表，待 Android 实测 | 电量、佩戴状态、双击动作、语音语言；SPP channel 1 |
