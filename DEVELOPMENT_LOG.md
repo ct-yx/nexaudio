@@ -8,10 +8,10 @@
 
 - 当前分支为 codex/nexaudio-rebrand，GitHub 默认分支保持一致；当前开发基线为 v3.0.12，本地包含 Baseus BP1 Pro、OPPO 编译修复和 RoseLink Ceramics profile。
 - UI 修复提交为 [`583c93b`](https://github.com/ct-yx/nexaudio/commit/583c93b400084ce08299a784f6b86b8728d3db88)；多厂商适配提交为 `e8e9ffd`、`6a06a76`、`0d722c9`。
-- 最新成功的 v3.0.11 Actions 为 50590522659（提交 033de86）；Flutter analyze、UI contract、Gradle 测试及 Debug/Release APK 均通过。当前 v3.0.12 尚未触发新的云端构建。
-- v3.0.11 Release APK 为 47,295,380 bytes，SHA-256=`88c2d316e8fab2c04285489ce3ead6d22bf3bee4ecf5dce44f08e517b1435c3b`；该文件不包含当前 v3.0.12 Baseus 代码。
+- v3.0.12 Actions 为 50594274337（提交 ac7555c）；Flutter analyze、UI contract、Gradle 测试及 Debug/Release APK 均通过。
+- v3.0.12 Release APK 为 47,295,392 bytes，SHA-256=`28415cf2ea7dd3752f587b0acbaea18937a55a3a3a9ee1989bae6c65bb0ee67b`；包名为 `com.freebuds.controller`，versionCode=112，APK v2 签名校验通过。
 - QCY BLE、SOUNDPEATS H3、EDIFIER、Baseus BP1 Pro 四条国产厂商协议线已进入代码；一加 Buds 4 已加入实验性 OPPO/一加/realme RFCOMM 适配器；RoseLink Ceramics U/MK2 已加入实验 profile。它们都没有真机兼容结论。
-- Pages 部署 50590521094 成功；当前 v3.0.12 文档将在下一次 Pages 发布后生效。
+- Pages 部署 50594273429 成功；当前 v3.0.12 文档将在下一次 Pages 发布后生效。
 - 本轮 Release APK 为 47,262,608 bytes，SHA-256=`336a717356208e68f894af2f5da97d36d33acc41ae538d84d2dde6963f82a0f`；Debug APK 为 147,822,223 bytes，SHA-256=`d5886055daea972f3e70baf949a085632db2108cabbfe1d654625a4541e5755d`。Debug 包含调试运行时，不能作为正式包体基线。
 - 本轮已将 `checkout`、`setup-java`、`cache`、`upload-artifact` 和 `setup-android` 升级到当前主线版本；该构建不再出现 Node.js 20 或 `setup-java@v4` 弃用警告。Android SDK、AGP、Kotlin 模板的独立弃用提示仍记录为后续工具链任务。
 - 你提供的 FreeBuds 6i 真机截图确认连接和设置逻辑正常，并暴露字体重叠、模式标签截断、底部导航覆盖和玻璃层次不足；本轮已修复对应 Flutter 布局、语义标签和玻璃材质路径。新 APK 尚未由该手机再次验收。

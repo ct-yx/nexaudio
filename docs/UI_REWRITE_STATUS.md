@@ -12,9 +12,9 @@
 
 ## 当前基线
 
-- 代码基线：v3.0.12 已在本地接入 Baseus BP1 Pro；最新成功的 v3.0.11 Actions [`50590522659`](https://github.com/ct-yx/nexaudio/actions/runs/50590522659) 对提交 `033de86` 通过 Flutter analyze、UI contract、Gradle 测试和 Debug/Release APK。
+- 代码基线：v3.0.12 已接入 Baseus BP1 Pro；Actions [`50594274337`](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) 对提交 `ac7555c` 通过 Flutter analyze、UI contract、Gradle 测试和 Debug/Release APK。
 - Pages 部署 [`50586879159`](https://github.com/ct-yx/nexaudio/actions/runs/50586879159) 成功。
-- 最新成功的 v3.0.11 Release APK：47,295,380 bytes，SHA-256=`88c2d316e8fab2c04285489ce3ead6d22bf3bee4ecf5dce44f08e517b1435c3b`；v3.0.12 尚未生成 APK，不能把 v3.0.11 包体当作 Baseus 代码证据。
+- v3.0.12 Release APK：47,295,392 bytes，SHA-256=`28415cf2ea7dd3752f587b0acbaea18937a55a3a3a9ee1989bae6c65bb0ee67b`；`com.freebuds.controller` / versionCode=112，APK v2 签名校验通过。
 - 连接和设置已由 FreeBuds 6i 真机确认；上一版截图发现的字体重叠、模式标签截断、底部覆盖和玻璃不可见问题已在提交 `583c93b` 修复。新 APK 的手机回归仍待用户安装后确认。
 - P1 验收路径和结果表见 [`REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
 
@@ -62,7 +62,7 @@ EarbudConnectionManager / RFCOMM-SPP / 型号适配器
 
 ## 云端构建证据
 
-v3.0.11 的 Run [`50590522659`](https://github.com/ct-yx/nexaudio/actions/runs/50590522659) 已成功生成 Debug/Release APK；Release APK 为 47,295,380 bytes，SHA-256=`88c2d316e8fab2c04285489ce3ead6d22bf3bee4ecf5dce44f08e517b1435c3b`。v3.0.12 在本地完成 Baseus 代码和协议测试向量后，等待新的 Actions 结果。
+v3.0.12 的 Run [`50594274337`](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) 已成功生成 Debug/Release APK；Release APK 为 47,295,392 bytes，SHA-256=`28415cf2ea7dd3752f587b0acbaea18937a55a3a3a9ee1989bae6c65bb0ee67b`。
 
 ```text
 NexAudio-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
@@ -70,13 +70,13 @@ NexAudio-debug-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
 automated-test-report-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
 ```
 
-该 v3.0.11 包含 RoseLink 和 OPPO 编译修复，但不包含当前 v3.0.12 Baseus 代码，不能作为 Baseus 安装包或兼容性结论。
+该 v3.0.12 包含 Baseus BP1 Pro 代码，但仍不能作为 Baseus 真机兼容性结论。
 
-云端构建证明 v3.0.11 源码能通过 Flutter 分析、静态契约、JVM 测试和 Android Debug/Release 打包；v3.0.12 仍需新的 Actions 结果。
+云端构建证明 v3.0.12 源码能通过 Flutter 分析、静态契约、JVM 测试和 Android Debug/Release 打包；真机连接、写后读回、断线重连和性能数据仍待现场验收。
 
 ## 待完成
 
-1. 等待 v3.0.12 Actions 成功后，在 FreeBuds 6i 真机安装 Release APK，检查所有页面的底部安全区、字体、模式标签和 Liquid Glass。
+1. 在 FreeBuds 6i 真机安装 v3.0.12 Release APK，检查所有页面的底部安全区、字体、模式标签和 Liquid Glass。
 2. 使用 FreeBuds 6i 完成扫描、连接、断开、后台重连、ANC/音频/手势读回和日志导出路径。
 3. 对 SOUNDPEATS H3、EDIFIER 三个型号、QCY MeloBuds Pro/HT08、一加 Buds 4、Baseus Bass BP1 Pro 分别收集 Android 连接、能力和写后读回实测日志。
 4. 上述适配器已进入生产代码，但还没有真机连接、读回和重连报告；RoseLink 仅先收录 Ceramics U/MK2，Baseus 仅先收录 BP1 Pro，其他型号不自动推断。

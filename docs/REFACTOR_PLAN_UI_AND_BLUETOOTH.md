@@ -9,8 +9,8 @@
 
 ## 当前执行基线（2026-12-20）
 
-- 本轮代码基线为 v3.0.12，已接入 Baseus Bass BP1 Pro 实验适配器；最新成功的 v3.0.11 Actions [`50590522659`](https://github.com/ct-yx/nexaudio/actions/runs/50590522659) 已通过 Flutter、UI contract、Gradle 测试和 Debug/Release APK。
-- Pages 部署 [`50590521094`](https://github.com/ct-yx/nexaudio/actions/runs/50590521094) 成功。云端/静态门禁不替代 v3.0.12 APK 的真机视觉回归和新增厂商控制通道回归。
+- 本轮代码基线为 v3.0.12，已接入 Baseus Bass BP1 Pro 实验适配器；Actions [`50594274337`](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) 已通过 Flutter、UI contract、Gradle 测试和 Debug/Release APK。
+- Pages 部署 [`50594273429`](https://github.com/ct-yx/nexaudio/actions/runs/50594273429) 成功。云端/静态门禁不替代 v3.0.12 APK 的真机视觉回归和新增厂商控制通道回归。
 - FreeBuds 6i 已确认连接和设置逻辑正常；上一版 UI 截图中的重叠、截断、底部覆盖和玻璃层次问题已修复，等待本轮 APK 回归。P1 测试矩阵见 [`REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
 
 | 当前阶段 | 状态 | 证据边界 |
@@ -196,4 +196,4 @@ ui-contract
 ./gradlew --no-daemon clean test assembleDebug assembleRelease
 ```
 
-当前证据边界：Actions [50590522659](https://github.com/ct-yx/nexaudio/actions/runs/50590522659) 在提交 033de86 上通过 Flutter 分析、UI contract、diff-check、Kotlin 编译、JVM 测试和 Debug/Release APK 打包；这证明 v3.0.11 的代码可以通过云端门禁，不证明 v3.0.12 Baseus 代码、真实 Android 设备上的视觉回归、后台重连、新增厂商兼容性或无障碍体验已验收。本机当前没有可用 adb 设备。
+当前证据边界：Actions [50594274337](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) 在提交 ac7555c 上通过 Flutter 分析、UI contract、diff-check、Kotlin 编译、JVM 测试和 Debug/Release APK 打包；这证明 v3.0.12 的源码可以通过云端门禁，不证明真实 Android 设备上的视觉回归、后台重连、新增厂商兼容性或无障碍体验已验收。本机当前没有可用 adb 设备。

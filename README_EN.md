@@ -49,7 +49,7 @@ Use the group to discuss usage, submit crash reports, report compatibility issue
 ## Current development stage
 
 - The Flutter pages, native UI interface and unified `EarbudRuntime` command seam are in place.
-- v3.0.12 adds an experimental Baseus Bass BP1 Pro adapter. The latest successful v3.0.11 cloud build is Actions [50590522659](https://github.com/ct-yx/nexaudio/actions/runs/50590522659); its Release APK is 47,295,380 bytes with SHA-256 `88c2d316e8fab2c04285489ce3ead6d22bf3bee4ecf5dce44f08e517b1435c3b`.
+- v3.0.12 adds an experimental Baseus Bass BP1 Pro adapter. Actions [50594274337](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) passed Flutter analyze, the UI contract, Gradle tests, and Debug/Release APK packaging. The Release APK is 47,295,392 bytes with SHA-256 `28415cf2ea7dd3752f587b0acbaea18937a55a3a3a9ee1989bae6c65bb0ee67b`.
 - The verified Release APK is 47,279,008 bytes with SHA-256 10a7cd28cb7a9868fb8a349271509efdcd168cc1f36d0a614a379375356eb8f0.
 - The current toolchain is Flutter 3.47.0, AGP 9.1.0, Gradle 9.3.1, and Kotlin 2.4.0. `prism_ui v0.1.3` is vendored with the Flutter 3.47 compatibility imports. The verified Release APK SHA-256 is recorded above.
 - Startup, scan, connection, read-back and background reconnect still need verification with the new APK on the FreeBuds 6i baseline; see [`docs/REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./docs/REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md).

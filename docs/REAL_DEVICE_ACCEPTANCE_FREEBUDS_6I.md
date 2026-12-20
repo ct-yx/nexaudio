@@ -14,7 +14,7 @@
 | 耳机型号 | HUAWEI FreeBuds 6i |
 | 耳机固件 |  |
 | App 版本 / versionCode | v3.0.12 / 112 |
-| 安装包来源 | 待 v3.0.12/112 Actions 成功后填写；上一轮 v3.0.11/111 artifact 只能作为代码基线证据 |
+| 安装包来源 | Actions [50594274337](https://github.com/ct-yx/nexaudio/actions/runs/50594274337)；Release APK 47,295,392 bytes，SHA-256=`28415cf2ea7dd3752f587b0acbaea18937a55a3a3a9ee1989bae6c65bb0ee67b` |
 | 测试日期 |  |
 | 测试人 |  |
 

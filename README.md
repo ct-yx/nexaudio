@@ -49,8 +49,8 @@ QQ 交流群：**1158933825**
 ## 当前开发阶段
 
 - Flutter 页面、原生 UI 接口和统一 `EarbudRuntime` 命令入口已建立。
-- v3.0.12 接入 Baseus Bass BP1 Pro 实验适配器；最新一次成功的 v3.0.11 云端构建为 Actions [50590522659](https://github.com/ct-yx/nexaudio/actions/runs/50590522659)，Release APK 为 47,295,380 bytes，SHA-256=`88c2d316e8fab2c04285489ce3ead6d22bf3bee4ecf5dce44f08e517b1435c3b`。
-- v3.0.12 仍需新的 Actions 构建；云端构建、静态 contract 和 APK 打包不等于新增厂商真机兼容。
+- v3.0.12 接入 Baseus Bass BP1 Pro 实验适配器；Actions [50594274337](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) 已通过 Flutter analyze、UI contract、Gradle 测试和 Debug/Release APK。Release APK 为 47,295,392 bytes，SHA-256=`28415cf2ea7dd3752f587b0acbaea18937a55a3a3a9ee1989bae6c65bb0ee67b`。
+- 云端构建、静态 contract 和 APK 打包证明代码可构建，不等于新增厂商真机兼容；Baseus 和其他新增型号仍待设备验收。
 - 当前工具链为 Flutter 3.47.0、AGP 9.1.0、Gradle 9.3.1、Kotlin 2.4.0；`prism_ui v0.1.3` 已固定到仓库内并补齐 Flutter 3.47 导入。当前产物从 Actions artifact 获取，Release APK 的 SHA-256 已在上方记录。
 - 真机启动、扫描、连接、设置读回和后台重连仍需用 Actions artifact 在 Android 设备上验收；当前本机没有连接设备。验收基线为 FreeBuds 6i，详见 [`docs/REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./docs/REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
 - GitHub 默认分支已经切换为 `codex/nexaudio-rebrand`；旧分支保留。
