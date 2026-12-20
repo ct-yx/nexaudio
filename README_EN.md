@@ -49,8 +49,9 @@ Use the group to discuss usage, submit crash reports, report compatibility issue
 ## Current development stage
 
 - The Flutter pages, native UI interface and unified `EarbudRuntime` command seam are in place.
-- GitHub Actions run [50574088264](https://github.com/ct-yx/nexaudio/actions/runs/50574088264) passed flutter pub get, flutter analyze, the UI contract, Gradle tests, and both Debug/Release APK builds for v3.0.9/109; real-device acceptance is still pending.
-- The current toolchain is Flutter 3.47.0, AGP 9.1.0, Gradle 9.3.1, and Kotlin 2.4.0. `prism_ui v0.1.3` is vendored with the Flutter 3.47 compatibility imports. The current artifacts are available from Actions; APK file SHA-256 values will be recorded after download verification.
+- GitHub Actions run [50583217053](https://github.com/ct-yx/nexaudio/actions/runs/50583217053) passed flutter pub get, flutter analyze, the UI contract, Gradle tests, and both Debug/Release APK builds for v3.0.10/110; real-device acceptance is still pending.
+- The verified Release APK is 47,279,008 bytes with SHA-256 10a7cd28cb7a9868fb8a349271509efdcd168cc1f36d0a614a379375356eb8f0.
+- The current toolchain is Flutter 3.47.0, AGP 9.1.0, Gradle 9.3.1, and Kotlin 2.4.0. `prism_ui v0.1.3` is vendored with the Flutter 3.47 compatibility imports. The verified Release APK SHA-256 is recorded above.
 - Startup, scan, connection, read-back and background reconnect still need verification with the new APK on the FreeBuds 6i baseline; see [`docs/REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./docs/REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md).
 - `codex/nexaudio-rebrand` is now the GitHub default branch; old branches remain available.
 
@@ -95,6 +96,8 @@ Older test videos and screenshots have been temporarily removed from the current
 | HUAWEI FreeBuds 6i | Protocol baseline / new UI pending | Main development device; existing ANC, gestures, battery, low-latency, and sound preference paths are registered, while the new UI needs the acceptance matrix |
 | SOUNDPEATS H3 | Code integrated / real-device pending | Independent RFCOMM/SPP adapter; device info, battery, ANC mode/submode, game/low-latency and multipoint; transparency level, wear, gestures and EQ are not declared yet |
 | EDIFIER W820NB / W820NB Double Gold / W200BT Plus | Code integrated / real-device pending | Independent service-record RFCOMM adapter; model-specific normal/noise/ambient, game mode and sound-effect filtering; W200BT Plus sound effects are not presented as ANC levels |
+| QCY MeloBuds Pro / HT08 | Code integrated / real-device pending | BLE GATT adapter; device info, battery, ANC, low latency, auto-pause and multipoint; other QCY models remain experimental |
+| OnePlus Buds 4 | Experimental code integrated / real-device pending | OPPO/OnePlus/realme RFCOMM adapter; currently exposes device info, battery, wearing, ANC and low latency only; this does not claim the whole OPPO/realme family |
 | HUAWEI FreeBuds 7i | Temporary conservative profile, full adaptation pending | A reduced capability table lowers initialization pressure and hides the unverified auto-pause option; full adaptation needs more hardware logs |
 | HUAWEI FreeBuds 5i | Capability table ready, needs testing | ANC, ANC level, gestures, sound preference, low-latency |
 | HUAWEI FreeBuds 3 | Upstream profile migrated, Android testing pending | Battery, wear detection, double-tap actions, voice language; SPP channel 1 |

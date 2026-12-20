@@ -71,3 +71,17 @@ and/or sell copies of the Software, subject to including the copyright and permi
 The Edifier adapter is code-complete for the documented protocol boundary but is awaiting
 Android real-device connection and read-back validation. The EdifierCtrl research evidence alone
 does not prove compatibility of this application build.
+
+## QCY / OpenQCY protocol reference
+
+The QCY BLE adapter is an independent Kotlin implementation based on the MIT-licensed OpenQCY client
+and the public Quicky protocol description. No Quicky source is copied. The QCY adapter remains
+experimental until an Android device report confirms GATT connection, read-back and reconnect behavior.
+
+## OPPO / OnePlus / realme protocol reference
+
+The OnePlus Buds 4 experimental adapter is an independent Kotlin implementation based on the public
+protocol description in QuickBuds, commit 0ed4120e9397742774988ba9845e2cdd127dc9c4. QuickBuds is
+licensed under GPL-3.0-or-later. This repository does not copy QuickBuds source, UI, or model data;
+it only uses protocol facts from the public documentation. The adapter is limited to the documented
+OnePlus Buds 4 profile and awaits Android real-device read-back validation.

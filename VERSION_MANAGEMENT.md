@@ -5,7 +5,7 @@
 ## 当前版本
 - **当前正式发布：v4.6.0** (versionCode=103, 2026-08-18；标准 Material 3 UI、普通壁纸背景和深色模式亮度处理已发布)
 - **当前开发测试：v3.0.10** (versionCode=110；`codex/nexaudio-rebrand` 的当前开发基线；真机验收状态按 UI_REWRITE_STATUS.md 更新)
-- **版本线说明：3.0.x**（`v3.0.0` 至 `v3.0.7` 已有历史标签，当前从 `v3.0.9` 继续；versionCode 仍保持单调递增）
+- **版本线说明：3.0.x**（v3.0.0 至 v3.0.7 为历史标签；3.0.8 起作为 NexAudio UI/品牌重构开发线，后续功能增量继续递增 patch，versionCode 始终单调递增）
 - **上一公开版本：v4.3.10** (versionCode=98, 2026-08-14；BT 重构后的首个大版本，BT-0 至 BT-4 已完成，BT-4 定向实机门已通过)
 
 ## v4.3.10 发布基线
@@ -13,7 +13,15 @@
 - 发布定位：BT 重构后的首个公开大版本；UI 全量重构不包含在本版本内。
 - 发布触发：推送与应用版本一致的 `v4.3.10` 标签，由 CI 负责重新执行自动化检查、构建 APK 和更新 Release 资产。
 - 实机门：`BT4_STATE_CONTRACT_5`，5/5 PASS；只覆盖 HUAWEI FreeBuds 6i / Android API 36 / 固件 `HarmonyOS 6.0.0.292(F001H003C00)` 及该 profile。
-- 当前开发方向：以 Flutter `prism_ui` 为唯一生产 UI，先完成底部安全区、页面错位、耳机图标和真实设备路径验收，再处理 Flutter 通用 APK 的 ABI 分包/包体优化；不重复 BT 全量矩阵。
+- 当前开发方向：以 Flutter prism_ui 为唯一生产 UI，先完成底部安全区、页面错位、耳机图标和真实设备路径验收，再处理 Flutter 通用 APK 的 ABI 分包/包体优化；不重复 BT 全量矩阵。
+
+## 3.0.x 版本规则
+
+- 3.0.8：NexAudio 品牌、Flutter prism_ui UI 和类型化 Native UI API 基线。
+- 3.0.9：SOUNDPEATS H3 与 EDIFIER 原生适配器。
+- 3.0.10：QCY BLE GATT 与一加 Buds 4 实验性 OPPO/一加/realme RFCOMM 适配器。
+- 后续只在代码能力、连接 API 或 UI 验收结果形成可追溯变更时增加 patch 号；纯文档修订不增加版本号。
+- docs/update.json 继续指向当前公开稳定版 v4.6.0，直到 3.0.x 完成真机验收并创建正式 Release。
 
 ## 文档同步记录
 
@@ -41,7 +49,7 @@
 | `README_EN.md` | v3.0.10 |
 | `DEVELOPMENT_LOG.md` | v3.0.10（当前 UI 重构日志） |
 | `docs/DEVELOPMENT_LOG_LEGACY.md` | 旧版本和旧 UI 归档 |
-| `docs/update.json` | v4.6.0 / versionCode=103（当前公开稳定包；3.0.9 尚未发布为稳定 Release） |
+| `docs/update.json` | v4.6.0 / versionCode=103（当前公开稳定包；3.0.10 尚未发布为稳定 Release） |
 
 ## 一键版本更新脚本
 

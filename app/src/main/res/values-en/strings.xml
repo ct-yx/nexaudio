@@ -3,7 +3,7 @@
     <string name="app_name">NexAudio</string>
     <string name="service_notification_title">NexAudio</string>
     <string name="service_notification_text">Earbud service is running</string>
-    <string name="version_name">4.7.3</string>
+    <string name="version_name">3.0.10</string>
     <string name="back">Back</string>
     <string name="saved_devices_count">Saved devices (%d)</string>
     <string name="connection_preferences">Connection preferences</string>

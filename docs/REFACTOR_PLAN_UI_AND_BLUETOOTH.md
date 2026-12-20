@@ -9,8 +9,8 @@
 
 ## 当前执行基线（2026-12-20）
 
-- 本轮代码基线为 [`24187dc`](https://github.com/ct-yx/nexaudio/commit/24187dc73ce5d9aa4170502a9fb023be5213a22f)。
-- v3.0.9 Android Actions [`50574088264`](https://github.com/ct-yx/nexaudio/actions/runs/50574088264) 已成功；Pages 上一轮部署 [`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454) 仍成功。云端/静态门禁不替代 v3.0.9 新 APK 的真机视觉回归、SoundPEATS H3 和 EDIFIER 控制通道回归。
+- 本轮代码基线为 [`0d722c9`](https://github.com/ct-yx/nexaudio/commit/0d722c9af59994aaeea0b0a84e92e2c1e712fd4d)。
+- v3.0.10 Android Actions [`50583217053`](https://github.com/ct-yx/nexaudio/actions/runs/50583217053) 已成功；Pages 上一轮部署 [`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454) 仍成功。云端/静态门禁不替代 v3.0.10 新 APK 的真机视觉回归和新增厂商控制通道回归。
 - FreeBuds 6i 已确认连接和设置逻辑正常；上一版 UI 截图中的重叠、截断、底部覆盖和玻璃层次问题已修复，等待本轮 APK 回归。P1 测试矩阵见 [`REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
 
 | 当前阶段 | 状态 | 证据边界 |
@@ -20,7 +20,7 @@
 | P2 真机结果驱动的 UI 修正 | [x] | 提交 `583c93b` 修复视口、字体行高、模式标签和玻璃材质；新 APK 仍需回归 |
 | P3 性能与包体基线 | [ ] | 依赖同一台真机的启动、帧时间、内存和 APK 文件数据 |
 | P4 连接 API / 能力契约收口 | [ ] | 依赖 P1 发现的真实协议问题；现有语义接缝继续保留 |
-| P5 新型号与国产厂商扩展 | [~] | SoundPEATS H3 与 EDIFIER 原生适配器已接入，OpenPeats/EdifierCtrl MIT 公开资料为代码依据；Android 真机门禁未完成；QCY、OPPO/一加/realme、弱水时砂仍是研究卡 |
+| P5 新型号与国产厂商扩展 | [~] | Huawei 上游型号、SOUNDPEATS H3、EDIFIER 三型号、QCY BLE 和一加 Buds 4 实验适配器已接入；Android 真机门禁全部未完成；OPPO/realme 其他型号、弱水时砂仍是研究卡 |
 | P6 发布与持续维护 | [ ] | 依赖 P2、P3、P4 的证据和复核清单 |
 
 ## 1. 这次重构解决什么问题
@@ -61,7 +61,7 @@ RFCOMM/SPP 协议与型号 Adapter
 | P1 删除旧 UI 生产图 | [x] | Compose 页面、主题、基础组件、XML 页面和 AGSL 资源已删除；旧 UI 测试已删除 |
 | P2 原生语义接口 | [x] | `EarbudRuntime`、`RuntimeCommand`、`NativeUiController`、设置/更新接口已建立，并已通过云端接口回归 |
 | P3 Flutter prism_ui 页面 | [~] | 首页、扫描、设备控制、手势、听音统计、设置/日志已写入；仍需设备运行验收 |
-| P4 云端构建 | [x] | Actions [50574088264](https://github.com/ct-yx/nexaudio/actions/runs/50574088264) 对提交 `24187dc` 已通过 Flutter 分析、UI contract、Gradle 测试和 Debug/Release APK 构建 |
+| P4 云端构建 | [x] | Actions [50583217053](https://github.com/ct-yx/nexaudio/actions/runs/50583217053) 对提交 `0d722c9` 已通过 Flutter 分析、UI contract、Gradle 测试和 Debug/Release APK 构建 |
 | P5 默认分支切换 | [x] | GitHub API 已确认默认分支为 `codex/nexaudio-rebrand`；`refactor/v2-alpha` 保留 |
 | 历史 P6 真机验收 | [ ] | 尚未完成；当前对应执行计划的 P1 FreeBuds 6i 真机闭环；新增 SoundPEATS H3 和 EDIFIER 也必须按同一证据层级验收 |
 
@@ -196,4 +196,4 @@ ui-contract
 ./gradlew --no-daemon clean test assembleDebug assembleRelease
 ```
 
-当前证据边界：Actions [50574088264](https://github.com/ct-yx/nexaudio/actions/runs/50574088264) 已在提交 `24187dc` 上通过 Flutter 分析、UI contract、Gradle 测试并产出 v3.0.9 Debug/Release artifact；这证明云端构建链路和静态门禁通过，不证明 v3.0.9 APK 在真实 Android 设备上的视觉回归、后台重连、SoundPEATS H3、EDIFIER 兼容性或无障碍体验已验收。本机当前没有可用 `adb` 设备。
+当前证据边界：Actions [50583217053](https://github.com/ct-yx/nexaudio/actions/runs/50583217053) 已在提交 0d722c9 上通过 Flutter 分析、UI contract、Gradle 测试并产出 v3.0.10 Debug/Release artifact；这证明云端构建链路和静态门禁通过，不证明 v3.0.10 APK 在真实 Android 设备上的视觉回归、后台重连、新增厂商兼容性或无障碍体验已验收。本机当前没有可用 adb 设备。

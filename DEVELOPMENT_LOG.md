@@ -6,9 +6,11 @@
 
 ## 当前基线（2026-12-20）
 
-- 当前分支为 `codex/nexaudio-rebrand`，GitHub 默认分支保持一致；代码与品牌资产基线为 [`cbd9c0a`](https://github.com/ct-yx/nexaudio/commit/cbd9c0a5296a49cb2ad746b535a1d90a713989fd)（`fix: fit brand icons from original PNG`）。
-- 此前 UI 修复提交为 [`583c93b`](https://github.com/ct-yx/nexaudio/commit/583c93b400084ce08299a784f6b86b8728d3db88)；最新代码提交为 [`24187dc`](https://github.com/ct-yx/nexaudio/commit/24187dc73ce5d9aa4170502a9fb023be5213a22f)。
-- v3.0.9 Android 云端构建为 Actions [`50574088264`](https://github.com/ct-yx/nexaudio/actions/runs/50574088264)，对应提交 `24187dc`，Debug/Release artifact 已生成；SoundPEATS H3 与 EDIFIER 仍等待真机验收。
+- 当前分支为 `codex/nexaudio-rebrand`，GitHub 默认分支保持一致；当前代码基线为 [`0d722c9`](https://github.com/ct-yx/nexaudio/commit/0d722c9af59994aaeea0b0a84e92e2c1e712fd4d)。
+- UI 修复提交为 [`583c93b`](https://github.com/ct-yx/nexaudio/commit/583c93b400084ce08299a784f6b86b8728d3db88)；多厂商适配提交为 `e8e9ffd`、`6a06a76`、`0d722c9`。
+- v3.0.10 Android 云端构建为 Actions [`50583217053`](https://github.com/ct-yx/nexaudio/actions/runs/50583217053)，对应提交 `0d722c9`，Flutter 分析、UI contract、Gradle 测试和 Debug/Release APK 全部成功。
+- Release APK 为 47,279,008 bytes，SHA-256=`10a7cd28cb7a9868fb8a349271509efdcd168cc1f36d0a614a379375356eb8f0`；该文件已下载核对，但尚未由用户手机完成新 UI 真机回归。
+- QCY BLE、SOUNDPEATS H3、EDIFIER 三条国产厂商协议线已进入代码；一加 Buds 4 已加入实验性 OPPO/一加/realme RFCOMM 适配器。它们都没有真机兼容结论。
 - Pages 部署为 [`50506812454`](https://github.com/ct-yx/nexaudio/actions/runs/50506812454)，内容基于版本切换前的文档基线。
 - 本轮 Release APK 为 47,262,608 bytes，SHA-256=`336a717356208e68f894af2f5da97d36d33acc41ae538d84d2dde6963f82a0f`；Debug APK 为 147,822,223 bytes，SHA-256=`d5886055daea972f3e70baf949a085632db2108cabbfe1d654625a4541e5755d`。Debug 包含调试运行时，不能作为正式包体基线。
 - 本轮已将 `checkout`、`setup-java`、`cache`、`upload-artifact` 和 `setup-android` 升级到当前主线版本；该构建不再出现 Node.js 20 或 `setup-java@v4` 弃用警告。Android SDK、AGP、Kotlin 模板的独立弃用提示仍记录为后续工具链任务。
@@ -123,8 +125,11 @@
 
 ## v3.0.10 (2026-12-20)
 
-### 发布
-- 新增 QCY BLE GATT 协议适配层，继续保持 3.0.x 开发版本线
+### QCY 与版本线
+- 新增 QCY BLE GATT 协议适配层，基于 OpenQCY MIT 客户端和 Quicky 公开协议说明独立重写。
+- QCY 当前只按 `QCY MeloBuds Pro` / `HT08` 和实验性通用名称选择能力；真机连接、读回和重连仍待验收。
+- 新增 OPPO/一加/realme RFCOMM 协议编解码和一加 Buds 4 实验性适配器，依据 QuickBuds 的公开协议文档独立实现；仅开放设备信息、电量、佩戴、ANC 和低延迟。
+- 版本线继续保持 `3.0.x`：3.0.8 是品牌/UI 基线，3.0.9 是 SOUNDPEATS/EDIFIER，3.0.10 是 QCY 与 OPPO/一加实验适配器。
 - versionCode: 110
 - versionName: 3.0.10
 - tag: v3.0.10
