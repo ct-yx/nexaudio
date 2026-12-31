@@ -2,9 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 import '../app_state.dart';
-import '../brand.dart';
 import '../widgets/ui.dart';
 import 'legal_page.dart';
+import 'permission_guide_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.appState});
@@ -17,9 +17,8 @@ class SettingsPage extends StatelessWidget {
     final update = appState.snapshot.update;
     return PageScroll(
       children: [
-        SectionHeader('外观', caption: '主题和语言会保存到原生设置仓库'),
+        const SectionHeader('外观'),
         Panel(
-          glass: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -37,7 +36,7 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Text('语言', style: AppTextStyle.subheadline.of(context, emphasized: true)),
+              Text('通知与系统提示语言', style: AppTextStyle.subheadline.of(context, emphasized: true)),
               const SizedBox(height: 8),
               AdaptiveSegmentedControl<String>(
                 segments: const [
@@ -53,7 +52,14 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
         ),
-        SectionHeader('连接偏好'),
+        const SectionHeader('连接偏好'),
+        ActionRow(
+          title: '权限设置',
+          subtitle: '查看扫描、连接和通知权限',
+          onPressed: () => PermissionGuidePage.open(context, appState),
+          trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),
+        ),
+        const SizedBox(height: 8),
         ActionRow(
           title: '自动低延迟',
           subtitle: '连接已保存设备后自动开启；关闭后不会主动修改耳机当前状态',
@@ -65,17 +71,17 @@ class SettingsPage extends StatelessWidget {
             semanticLabel: '自动低延迟',
           ),
         ),
-        SectionHeader('应用更新'),
+        const SectionHeader('应用更新'),
         Panel(
-          glass: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
-                    child: Text('稳定版本', style: AppTextStyle.title3.of(context, emphasized: true)),
-                  ),
+                  Text('稳定版本', style: AppTextStyle.title3.of(context, emphasized: true)),
                   StatusBadge(_updateLabel(update.kind), positive: update.kind == 'up_to_date'),
                 ],
               ),
@@ -110,6 +116,10 @@ class SettingsPage extends StatelessWidget {
                       'ready_to_install' => FilledButton(
                           onPressed: () => appState.run(appState.bridge.installUpdate()),
                           child: const Text('交给系统安装'),
+                        ),
+                      'checking' => const OutlinedButton(
+                          onPressed: null,
+                          child: Text('正在检查'),
                         ),
                       _ => OutlinedButton(
                           onPressed: () => appState.run(
@@ -147,11 +157,10 @@ class SettingsPage extends StatelessWidget {
             semanticLabel: '自动下载更新',
           ),
         ),
-        SectionHeader('诊断'),
+        const SectionHeader('诊断'),
         ActionRow(
           title: '查看运行日志',
           subtitle: '读取本地连接与协议诊断信息',
-          leading: const Text('≡'),
           trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),
           onPressed: () => Navigator.of(context).push(
             CardPageRoute<void>(
@@ -159,38 +168,13 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
         ),
-        SectionHeader('法律与隐私', caption: '许可证、日志分享和使用边界'),
+        const SectionHeader('关于'),
         ActionRow(
           title: '法律与隐私',
           subtitle: '查看许可证、免责声明、日志隐私和反馈授权',
-          leading: const Text('§'),
           trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),
           onPressed: () => Navigator.of(context).push(
             CardPageRoute<void>(builder: (_) => const LegalPage()),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Panel(
-          child: Row(
-            children: [
-              EarbudIcon(size: 30, color: context.colorScheme.primary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(brandDisplayName, style: AppTextStyle.title3.of(context, emphasized: true)),
-                    const SizedBox(height: 4),
-                    Text(
-                      '原生连接服务 + Flutter prism_ui 新界面',
-                      style: AppTextStyle.subheadline.of(context).copyWith(
-                            color: context.colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ),
         ),
       ],
@@ -219,6 +203,8 @@ String _updateLabel(String kind) {
 
 String _updateDescription(UpdateSnapshot update) {
   switch (update.kind) {
+    case 'checking':
+      return '正在获取稳定版本信息';
     case 'up_to_date':
       return '当前已是最新版本 ${update.versionName ?? ''}';
     case 'available':
@@ -305,6 +291,9 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const LinearProgressIndicator();
+                }
+                if (snapshot.hasError) {
+                  return ActionRow(title: '日志读取失败', subtitle: '点按重试', onPressed: reload);
                 }
                 return SelectableText(
                   snapshot.data?.isNotEmpty == true ? snapshot.data! : '暂无日志',

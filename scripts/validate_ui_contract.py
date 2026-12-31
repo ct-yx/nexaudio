@@ -87,7 +87,14 @@ def main() -> int:
             fail(f"native controller command is missing: {semantic_command}")
     if "repository.setProperty(" in controller or "setProperty(" in bridge:
         fail("raw property writes crossed the UI bridge")
-    for typed_method in ("disconnect", "startScan", "stopScan"):
+    for typed_method in (
+        "disconnect",
+        "startScan",
+        "stopScan",
+        "requestDiscoveryPermissions",
+        "requestNotificationPermission",
+        "openPermissionSettings",
+    ):
         if f"Future<void> {typed_method}" not in dart_bridge:
             fail(f"typed Flutter native method is missing: {typed_method}")
     for semantic_command in ("setAncMode", "setLowLatency", "setGesture"):
@@ -112,6 +119,7 @@ def main() -> int:
         "PrismScaffold(",
         "NavigationDock(",
         "NavigationDock.insetOf(",
+        "PermissionGuidePage(",
         "SegmentedControl<",
         "EventChannel('fxxkhilife/native_ui_state')",
     ):

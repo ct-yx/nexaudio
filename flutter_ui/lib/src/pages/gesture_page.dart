@@ -11,15 +11,39 @@ class GesturePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final device = appState.snapshot.device;
-    final options = device.gestureOptions.isEmpty
-        ? const <String>['tap_action_pause', 'tap_action_next', 'tap_action_prev', 'tap_action_off']
-        : device.gestureOptions;
-
     return AnimatedBuilder(
       animation: appState,
       builder: (context, _) {
-        final current = appState.snapshot.device;
+        final device = appState.snapshot.device;
+        final gestures = [
+          (
+            '左耳双击',
+            'double_tap_left',
+            device.doubleTapLeft,
+            device.gestureOptions,
+          ),
+          (
+            '右耳双击',
+            'double_tap_right',
+            device.doubleTapRight,
+            device.gestureOptions,
+          ),
+          (
+            '左耳三击',
+            'triple_tap_left',
+            device.tripleTapLeft,
+            device.tripleTapOptions,
+          ),
+          (
+            '右耳三击',
+            'triple_tap_right',
+            device.tripleTapRight,
+            device.tripleTapOptions,
+          ),
+          ('滑动', 'swipe_gesture', device.swipeGesture, device.swipeGestureOptions),
+          ('长按', 'long_tap', device.longTap, device.longTapOptions),
+        ].where((gesture) => gesture.$3 != null || gesture.$4.isNotEmpty).toList();
+
         return PrismScaffold(
           bar: PrismAppBar(
             leading: IconButton(
@@ -31,54 +55,18 @@ class GesturePage extends StatelessWidget {
           ),
           body: PageScroll(
             children: [
-              SectionHeader('触控动作', caption: '点按一行可以循环选择可用动作'),
-              _GestureRow(
-                title: '左耳双击',
-                target: 'double_tap_left',
-                value: current.doubleTapLeft,
-                options: options,
-                appState: appState,
-              ),
-              const SizedBox(height: 8),
-              _GestureRow(
-                title: '右耳双击',
-                target: 'double_tap_right',
-                value: current.doubleTapRight,
-                options: options,
-                appState: appState,
-              ),
-              const SizedBox(height: 8),
-              _GestureRow(
-                title: '左耳三击',
-                target: 'triple_tap_left',
-                value: current.tripleTapLeft,
-                options: options,
-                appState: appState,
-              ),
-              const SizedBox(height: 8),
-              _GestureRow(
-                title: '右耳三击',
-                target: 'triple_tap_right',
-                value: current.tripleTapRight,
-                options: options,
-                appState: appState,
-              ),
-              const SizedBox(height: 8),
-              _GestureRow(
-                title: '滑动',
-                target: 'swipe_gesture',
-                value: current.swipeGesture,
-                options: options,
-                appState: appState,
-              ),
-              const SizedBox(height: 8),
-              _GestureRow(
-                title: '长按',
-                target: 'long_tap',
-                value: current.longTap,
-                options: options,
-                appState: appState,
-              ),
+              if (gestures.isEmpty)
+                const Panel(child: Text('还没有读取到当前耳机的手势设置。')),
+              for (final (title, target, value, options) in gestures) ...[
+                SectionHeader(title),
+                _GestureOptions(
+                  value: value,
+                  options: options,
+                  onChanged: (action) => appState.run(
+                    appState.bridge.setGesture(target, action),
+                  ),
+                ),
+              ],
             ],
           ),
         );
@@ -87,50 +75,51 @@ class GesturePage extends StatelessWidget {
   }
 }
 
-class _GestureRow extends StatelessWidget {
-  const _GestureRow({
-    required this.title,
-    required this.target,
+class _GestureOptions extends StatelessWidget {
+  const _GestureOptions({
     required this.value,
     required this.options,
-    required this.appState,
+    required this.onChanged,
   });
 
-  final String title;
-  final String target;
   final String? value;
   final List<String> options;
-  final AppState appState;
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final currentIndex = value == null ? -1 : options.indexOf(value!);
-    final next = options[(currentIndex + 1) % options.length];
-    return ActionRow(
-      title: title,
-      subtitle: gestureLabel(value),
-      leading: const Text('✦'),
-      trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),
-      onPressed: () => appState.run(appState.bridge.setGesture(target, next)),
+    final choices = [
+      for (final action in options)
+        if (_gestureLabel(action) case final String label) (action, label),
+    ];
+    return Panel(
+      child: choices.isEmpty
+          ? Text(_gestureLabel(value) ?? '动作未读取')
+          : AdaptiveSegmentedControl<String>(
+              segments: choices,
+              value: value,
+              onChanged: onChanged,
+            ),
     );
   }
 }
 
-String gestureLabel(String? raw) {
-  switch (raw) {
-    case 'tap_action_pause':
-      return '播放 / 暂停';
-    case 'tap_action_next':
-      return '下一曲';
-    case 'tap_action_prev':
-      return '上一曲';
-    case 'tap_action_assistant':
-      return '语音助手';
-    case 'tap_action_change_volume':
-      return '调节音量';
-    case 'tap_action_off':
-      return '关闭';
-    default:
-      return raw ?? '未读取';
-  }
-}
+String? _gestureLabel(String? value) => switch (value) {
+      'tap_action_pause' => '播放 / 暂停',
+      'tap_action_next' => '下一曲',
+      'tap_action_prev' => '上一曲',
+      'tap_action_assistant' => '语音助手',
+      'tap_action_answer' => '接听来电',
+      'tap_action_change_volume' => '调节音量',
+      'tap_action_vol_up' => '提高音量',
+      'tap_action_vol_down' => '降低音量',
+      'tap_action_switch_anc' => '切换降噪模式',
+      'tap_action_switch_device' => '切换设备',
+      'tap_action_off' || 'noise_control_disabled' => '关闭',
+      'noise_control_off_on' => '关闭 / 降噪',
+      'noise_control_off_on_aw' => '关闭 / 降噪 / 透传',
+      'noise_control_on_aw' => '降噪 / 透传',
+      'noise_control_off_aw' => '关闭 / 透传',
+      'noise_control_off_an' => '其他降噪组合',
+      _ => null,
+    };

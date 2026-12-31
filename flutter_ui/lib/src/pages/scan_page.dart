@@ -5,6 +5,7 @@ import 'package:prism_ui/prism_ui.dart';
 
 import '../app_state.dart';
 import '../widgets/ui.dart';
+import 'permission_guide_page.dart';
 
 class ScanPage extends StatefulWidget {
   const ScanPage({super.key, required this.appState});
@@ -28,17 +29,25 @@ class _ScanPageState extends State<ScanPage> {
     super.dispose();
   }
 
+  Future<void> _openPermissions() async {
+    await PermissionGuidePage.open(context, widget.appState);
+    if (mounted && widget.appState.snapshot.permissions?.canConnect == true) {
+      await widget.appState.run(widget.appState.bridge.startScan());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: widget.appState,
       builder: (context, _) {
         final snapshot = widget.appState.snapshot;
+        final permissions = snapshot.permissions;
+        final needsPermission = permissions?.canScan == false;
         final devices = [...snapshot.scanDevices]
           ..sort((a, b) {
-            if (a.huaweiOrHonor != b.huaweiOrHonor) {
-              return a.huaweiOrHonor ? -1 : 1;
-            }
+            if (a.connected != b.connected) return a.connected ? -1 : 1;
+            if (a.bonded != b.bonded) return a.bonded ? -1 : 1;
             return b.rssi.compareTo(a.rssi);
           });
         return PrismScaffold(
@@ -56,10 +65,10 @@ class _ScanPageState extends State<ScanPage> {
                     ? () => widget.appState.run(
                           widget.appState.bridge.stopScan(),
                         )
-                    : () => widget.appState.run(
-                          widget.appState.bridge.startScan(),
-                        ),
-                icon: Text(snapshot.scanning ? '×' : '↻'),
+                    : needsPermission
+                        ? null
+                        : () => widget.appState.run(widget.appState.bridge.startScan()),
+                icon: snapshot.scanning ? const GlyphIcon(Glyphs.close) : const Text('↻'),
               ),
             ],
           ),
@@ -69,60 +78,52 @@ class _ScanPageState extends State<ScanPage> {
                   snapshot.connection.deviceName != null)
                 Panel(
                   glass: true,
-                  child: Row(
-                    children: [
-                      EarbudIcon(size: 28, color: context.colorScheme.primary),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          '当前连接：${snapshot.connection.deviceName}',
-                          style: AppTextStyle.body.of(context),
-                        ),
-                      ),
-                      StatusBadge('控制通道已连接', positive: true),
-                    ],
+                  child: DeviceHeading(
+                    title: snapshot.connection.deviceName!,
+                    status: snapshot.connection.label,
+                    connected: true,
                   ),
                 ),
-              SectionHeader(
-                '附近设备',
-                caption: snapshot.scanning
-                    ? '正在读取蓝牙发现结果…'
-                    : '点按设备后由原生连接管理器接管连接流程',
-              ),
+              if (permissions != null && !permissions.canScan) ...[
+                const SectionHeader('扫描权限'),
+                ActionRow(
+                  title: '允许访问${permissions.discoveryPermissionName}',
+                  subtitle: '授权后可以发现附近的新设备。',
+                  onPressed: _openPermissions,
+                  trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),
+                ),
+              ],
+              if (permissions?.canConnect != false)
+                SectionHeader(needsPermission ? '已配对设备' : '可连接设备'),
               if (snapshot.scanning)
-                Panel(
+                const Panel(
                   child: Row(
                     children: [
-                      SizedBox(
-                        width: 140,
-                        child: LinearProgressIndicator(),
-                      ),
-                      const SizedBox(width: 12),
-                      const Text('扫描中'),
+                      Expanded(child: LinearProgressIndicator()),
+                      SizedBox(width: 12),
+                      Text('扫描中'),
                     ],
                   ),
                 ),
-              if (!snapshot.scanning && devices.isEmpty)
-                Panel(
-                  onPressed: () => widget.appState.run(
-                    widget.appState.bridge.startScan(),
-                  ),
-                  child: const ListRow(
-                    leading: Text('⌁'),
-                    title: Text('没有发现设备'),
-                    subtitle: Text('重新扫描或先在系统蓝牙设置中完成配对'),
-                    trailing: GlyphIcon(Glyphs.chevronForward, size: 18),
-                  ),
+              if (!snapshot.scanning && devices.isEmpty && permissions?.canConnect != false)
+                ActionRow(
+                  title: needsPermission ? '没有已配对的设备' : '没有发现设备',
+                  subtitle: needsPermission
+                      ? '可以先在系统蓝牙设置中配对。'
+                      : '确认蓝牙已开启，耳机处于配对状态，再点按重新扫描。',
+                  onPressed: needsPermission
+                      ? null
+                      : () => widget.appState.run(widget.appState.bridge.startScan()),
                 ),
               ...devices.map(
                 (device) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: ActionRow(
                     title: device.name,
-                    subtitle: '${device.address} · RSSI ${device.rssi}',
+                    subtitle: device.address,
                     leading: EarbudIcon(
                       size: 28,
-                      color: device.huaweiOrHonor
+                      color: device.connected
                           ? context.colorScheme.primary
                           : context.colorScheme.onSurfaceVariant,
                     ),

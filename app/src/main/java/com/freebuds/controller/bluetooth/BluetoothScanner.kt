@@ -32,7 +32,7 @@ class BluetoothScanner(private val context: Context) {
     val found = mutableListOf<ScannedDevice>()
     private var receiver: BroadcastReceiver? = null
 
-    fun startScan(complete: (Boolean) -> Unit) {
+    fun startScan(discoverNearby: Boolean, complete: (Boolean) -> Unit) {
         this.callback = complete
         completionDelivered = false
         found.clear()
@@ -68,6 +68,11 @@ class BluetoothScanner(private val context: Context) {
                 val state = if (isConnected) "paired+connected" else "paired"
                 LogBuffer.i("Scan", "$tag$name  $address  [$state]")
             }
+        }
+
+        if (!discoverNearby) {
+            finish(true)
+            return
         }
 
         receiver = object : BroadcastReceiver() {
@@ -134,7 +139,7 @@ class BluetoothScanner(private val context: Context) {
         } catch (e: SecurityException) {
             LogBuffer.e("Scan", "Bluetooth scan permission denied: ${e.message}")
             stopScan()
-            finish(false)
+            finish(found.isNotEmpty())
         }
     }
 
@@ -148,9 +153,10 @@ class BluetoothScanner(private val context: Context) {
     }
 
     fun stopScan() {
-        runCatching { BluetoothAdapter.getDefaultAdapter()?.cancelDiscovery() }
-        receiver?.let { r -> runCatching { context.unregisterReceiver(r) } }
+        val activeReceiver = receiver ?: return
         receiver = null
+        runCatching { BluetoothAdapter.getDefaultAdapter()?.cancelDiscovery() }
+        runCatching { context.unregisterReceiver(activeReceiver) }
     }
 
     private fun connectedSystemAddresses(): Set<String> {

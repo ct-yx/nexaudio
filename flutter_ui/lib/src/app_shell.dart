@@ -5,6 +5,7 @@ import 'app_state.dart';
 import 'pages/device_page.dart';
 import 'pages/home_page.dart';
 import 'pages/listening_page.dart';
+import 'pages/permission_guide_page.dart';
 import 'pages/scan_page.dart';
 import 'pages/settings_page.dart';
 import 'widgets/ui.dart';
@@ -87,8 +88,9 @@ class _AppShellState extends State<AppShell> {
                   appState: widget.appState,
                   onOpenScan: openScan,
                   onOpenDevice: () => setState(() => selectedIndex = 1),
+                  onOpenPermissions: () => PermissionGuidePage.open(context, widget.appState),
                 ),
-              1 => DevicePage(appState: widget.appState),
+              1 => DevicePage(appState: widget.appState, onOpenScan: openScan),
               2 => ListeningPage(appState: widget.appState),
               _ => SettingsPage(appState: widget.appState),
             },

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.freebuds.controller.bluetooth.hasBluetoothConnectPermission
 
 /**
  * Starts the foreground Bluetooth service after device boot / app update,
@@ -14,6 +15,7 @@ class BootReceiver : BroadcastReceiver() {
         when (intent?.action) {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                if (!context.hasBluetoothConnectPermission()) return
                 val serviceIntent = Intent(context, BluetoothService::class.java)
                     .setAction(BluetoothService.ACTION_AUTO_CONNECT_LAST)
                 runCatching {

@@ -6,9 +6,10 @@ import '../widgets/ui.dart';
 import 'gesture_page.dart';
 
 class DevicePage extends StatelessWidget {
-  const DevicePage({super.key, required this.appState});
+  const DevicePage({super.key, required this.appState, required this.onOpenScan});
 
   final AppState appState;
+  final VoidCallback onOpenScan;
 
   void _run(Future<void> action) => appState.run(action);
 
@@ -21,7 +22,6 @@ class DevicePage extends StatelessWidget {
     if (!available) {
       return PageScroll(
         children: [
-          const SizedBox(height: 36),
           Panel(
             child: Column(
               children: [
@@ -34,6 +34,8 @@ class DevicePage extends StatelessWidget {
                         color: context.colorScheme.onSurfaceVariant,
                       ),
                 ),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: onOpenScan, child: const Text('选择耳机')),
               ],
             ),
           ),
@@ -41,67 +43,50 @@ class DevicePage extends StatelessWidget {
       );
     }
 
-    final ancModes = device.ancModeOptions.isEmpty
-        ? <String>['normal', 'cancellation', 'awareness']
-        : device.ancModeOptions;
-    final ancMode = ancModes.contains(device.ancMode) ? device.ancMode! : ancModes.first;
+    final ancModes = device.ancModeOptions;
     final soundOptions = device.soundQualityOptions;
 
     return PageScroll(
       children: [
         Panel(
           glass: true,
-          child: Row(
-            children: [
-              EarbudIcon(size: 30, color: context.colorScheme.primary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      connection.deviceName ?? device.model ?? '已连接耳机',
-                      style: AppTextStyle.title2.of(context, emphasized: true),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      connection.isReady ? '控制通道 ${connection.stage}' : connection.label,
-                      style: AppTextStyle.subheadline.of(context).copyWith(
-                            color: context.colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              StatusBadge(connection.label, positive: connection.isReady),
-            ],
+          child: DeviceHeading(
+            title: connection.deviceName ?? device.model ?? '当前耳机',
+            status: connection.label,
+            connected: connection.isReady,
           ),
         ),
-        SectionHeader(
-          '电量',
-          leading: EarbudIcon(size: 26, color: context.colorScheme.primary),
-        ),
+        const SectionHeader('电量'),
         Panel(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            alignment: WrapAlignment.spaceBetween,
             children: [
-              _BatteryValue(label: '左', value: device.batteryLeft),
-              _BatteryValue(label: '右', value: device.batteryRight),
-              _BatteryValue(label: '盒', value: device.batteryCase),
-              _BatteryValue(label: '总览', value: device.batteryGlobal),
+              _BatteryValue(label: '左耳', value: device.batteryLeft),
+              _BatteryValue(label: '右耳', value: device.batteryRight),
+              _BatteryValue(label: '充电盒', value: device.batteryCase),
+              if (device.batteryGlobal != null)
+                _BatteryValue(label: '整体', value: device.batteryGlobal),
             ],
           ),
         ),
-        SectionHeader('降噪与通透'),
+        const SectionHeader('降噪与通透'),
         Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AdaptiveSegmentedControl<String>(
-                segments: ancModes.map((value) => (value, readableMode(value))).toList(),
-                value: ancMode,
-                onChanged: (value) => _run(appState.bridge.setAncMode(value)),
-              ),
+              if (ancModes.isEmpty)
+                Text(
+                  device.ancMode == null ? '暂无可用的降噪模式选项' : readableMode(device.ancMode!),
+                  style: context.listSubtitleStyle,
+                )
+              else
+                AdaptiveSegmentedControl<String>(
+                  segments: ancModes.map((value) => (value, readableMode(value))).toList(),
+                  value: device.ancMode,
+                  onChanged: (value) => _run(appState.bridge.setAncMode(value)),
+                ),
               if (device.ancLevelOptions.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text('强度', style: AppTextStyle.subheadline.of(context, emphasized: true)),
@@ -110,16 +95,14 @@ class DevicePage extends StatelessWidget {
                   segments: device.ancLevelOptions
                       .map((value) => (value, readableLevel(value)))
                       .toList(),
-                  value: device.ancLevelOptions.contains(device.ancLevel)
-                      ? device.ancLevel!
-                      : device.ancLevelOptions.first,
+                  value: device.ancLevel,
                   onChanged: (value) => _run(appState.bridge.setAncLevel(value)),
                 ),
               ],
             ],
           ),
         ),
-        SectionHeader('音频'),
+        const SectionHeader('音频'),
         if (soundOptions.isNotEmpty)
           Panel(
             child: Column(
@@ -131,9 +114,7 @@ class DevicePage extends StatelessWidget {
                   segments: soundOptions
                       .map((value) => (value, readableSoundQuality(value)))
                       .toList(),
-                  value: soundOptions.contains(device.soundQuality)
-                      ? device.soundQuality!
-                      : soundOptions.first,
+                  value: device.soundQuality,
                   onChanged: (value) => _run(appState.bridge.setSoundQuality(value)),
                 ),
               ],
@@ -163,7 +144,7 @@ class DevicePage extends StatelessWidget {
             semanticLabel: '低延迟模式',
           ),
         ),
-        SectionHeader('双设备连接'),
+        const SectionHeader('双设备连接'),
         ActionRow(
           title: '启用双设备连接',
           subtitle: '在两个已配对设备之间保持连接',
@@ -192,16 +173,13 @@ class DevicePage extends StatelessWidget {
             ),
           ),
         ),
-        SectionHeader('手势与设备信息'),
-        Panel(
+        const SectionHeader('手势与设备信息'),
+        ActionRow(
+          title: '手势设置',
+          subtitle: '查看当前耳机的触控动作',
+          trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),
           onPressed: () => Navigator.of(context).push(
             CardPageRoute<void>(builder: (_) => GesturePage(appState: appState)),
-          ),
-          child: const ListRow(
-            leading: Text('✦'),
-            title: Text('手势设置'),
-            subtitle: Text('双击、三击、滑动和长按'),
-            trailing: GlyphIcon(Glyphs.chevronForward, size: 18),
           ),
         ),
         const SizedBox(height: 8),
@@ -250,6 +228,10 @@ class InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListRow(title: Text(label), trailing: valueText(context, value));
+    return ListRow(
+      padding: EdgeInsets.zero,
+      title: Text(label),
+      subtitle: Text(value ?? '未读取'),
+    );
   }
 }

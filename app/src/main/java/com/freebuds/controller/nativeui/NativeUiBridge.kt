@@ -17,7 +17,8 @@ class NativeUiBridge(
     private val activity: Activity,
     engine: FlutterEngine,
 ) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
-    private val controller = NativeUiController(activity)
+    private val permissions = AndroidPermissions(activity)
+    private val controller = NativeUiController(activity, permissions.snapshot())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val methodChannel = MethodChannel(engine.dartExecutor.binaryMessenger, METHOD_CHANNEL)
     private val eventChannel = EventChannel(engine.dartExecutor.binaryMessenger, EVENT_CHANNEL)
@@ -30,6 +31,8 @@ class NativeUiBridge(
     }
 
     val nativeController: NativeUiController get() = controller
+
+    fun refreshPermissions(): NativePermissionSnapshot = permissions.snapshot().also(controller::setPermissions)
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         try {
@@ -46,7 +49,20 @@ class NativeUiBridge(
                     controller.refreshSavedDevices()
                     result.success(null)
                 }
+                "request_discovery_permissions" -> {
+                    permissions.requestDiscovery()
+                    result.success(null)
+                }
+                "request_notification_permission" -> {
+                    permissions.requestNotifications()
+                    result.success(null)
+                }
+                "open_permission_settings" -> {
+                    permissions.openAppSettings()
+                    result.success(null)
+                }
                 "start_scan" -> {
+                    refreshPermissions()
                     controller.startScan()
                     result.success(null)
                 }
@@ -250,6 +266,9 @@ private fun NativeUiSnapshot.toChannelMap(): Map<String, Any?> = mapOf(
         "swipe_gesture" to device.swipeGesture,
         "long_tap" to device.longTap,
         "gesture_options" to device.gestureOptions,
+        "triple_tap_options" to device.tripleTapOptions,
+        "swipe_gesture_options" to device.swipeGestureOptions,
+        "long_tap_options" to device.longTapOptions,
         "in_ear" to device.inEar,
         "model" to device.model,
         "firmware_version" to device.firmwareVersion,
@@ -261,6 +280,12 @@ private fun NativeUiSnapshot.toChannelMap(): Map<String, Any?> = mapOf(
     "scan" to mapOf(
         "is_scanning" to scan.isScanning,
         "devices" to scan.devices.map { it.toMap() },
+    ),
+    "permissions" to mapOf(
+        "can_connect" to permissions.canConnect,
+        "can_scan" to permissions.canScan,
+        "uses_nearby_devices" to permissions.usesNearbyDevices,
+        "notifications_enabled" to permissions.notificationsEnabled,
     ),
     "saved_devices" to savedDevices.map { it.toMap() },
     "listening" to mapOf(

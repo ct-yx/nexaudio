@@ -14,7 +14,7 @@ class ListeningPage extends StatelessWidget {
     final stats = appState.snapshot.listening;
     return PageScroll(
       children: [
-        SectionHeader('听音统计', caption: '数据保存在本机，由连接服务持续记录'),
+        const SectionHeader('听音统计', caption: '收听时长保存在本机'),
         Panel(
           glass: true,
           child: Column(
@@ -24,7 +24,7 @@ class ListeningPage extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 formatMinutes(stats.todayMs),
-                style: AppTextStyle.display.of(context, emphasized: true),
+                style: AppTextStyle.title1.of(context, emphasized: true),
               ),
               const SizedBox(height: 4),
               Text(
@@ -52,10 +52,10 @@ class ListeningPage extends StatelessWidget {
             ),
           ],
         ),
-        SectionHeader('统计说明'),
+        const SectionHeader('统计说明'),
         Panel(
           child: Text(
-            '只有控制通道建立后才会记录听音时长。断开连接时，服务会先保存本次会话，再更新统计数据。',
+            '应用连接耳机后开始记录听音时长，断开时保存本次记录。',
             style: AppTextStyle.body.of(context).copyWith(
                   color: context.colorScheme.onSurfaceVariant,
                 ),

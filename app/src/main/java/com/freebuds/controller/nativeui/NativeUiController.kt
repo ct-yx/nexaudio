@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
  * typed façade over the existing device and connection runtime, which keeps the protocol mapping
  * in one place while allowing the UI to be replaced independently.
  */
-class NativeUiController(private val context: Context) {
+class NativeUiController(context: Context, initialPermissions: NativePermissionSnapshot) {
     private val appContext = context.applicationContext
     private val repository: DeviceRepository = NexAudioApplication.instance.deviceRepository
     private val runtime: EarbudRuntime = NexAudioApplication.instance.earbudRuntime
@@ -49,6 +49,7 @@ class NativeUiController(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _scan = MutableStateFlow(NativeScanSnapshot())
+    private val permissions = MutableStateFlow(initialPermissions)
     private val _state = MutableStateFlow(buildSnapshot())
     val state: StateFlow<NativeUiSnapshot> = _state.asStateFlow()
 
@@ -60,6 +61,7 @@ class NativeUiController(private val context: Context) {
         observe(settingsRepository.state)
         observe(updateRepository.state)
         observe(_scan)
+        observe(permissions)
     }
 
     private fun observe(flow: StateFlow<*>) {
@@ -88,9 +90,11 @@ class NativeUiController(private val context: Context) {
         ),
         settings = NativeSettingsSnapshot.from(settingsRepository.state.value),
         update = NativeUpdateSnapshot.from(updateRepository.state.value),
+        permissions = permissions.value,
     )
 
     fun connect(address: String): String? {
+        check(permissions.value.canConnect) { "Bluetooth connection permission is missing" }
         return when (val result = runtime.submit(RuntimeCommand.Connect(address))) {
             is RuntimeCommandResult.Attempt -> result.attemptId
             else -> null
@@ -105,12 +109,22 @@ class NativeUiController(private val context: Context) {
         runtime.submit(RuntimeCommand.RefreshSavedDevices)
     }
 
+    fun setPermissions(snapshot: NativePermissionSnapshot) {
+        permissions.value = snapshot
+    }
+
     fun startScan() {
         scanner?.stopScan()
+        val access = permissions.value
+        if (!access.canConnect) {
+            scanner = null
+            _scan.value = NativeScanSnapshot()
+            return
+        }
         val nextScanner = BluetoothScanner(appContext)
         scanner = nextScanner
-        _scan.value = NativeScanSnapshot(isScanning = true)
-        nextScanner.startScan { success ->
+        _scan.value = NativeScanSnapshot(isScanning = access.canScan)
+        nextScanner.startScan(discoverNearby = access.canScan) { success ->
             _scan.value = NativeScanSnapshot(
                 isScanning = false,
                 devices = if (success) nextScanner.found.toList().map(NativeScanDeviceSnapshot::from)
@@ -222,6 +236,7 @@ data class NativeUiSnapshot(
     val listening: NativeListeningSnapshot,
     val settings: NativeSettingsSnapshot,
     val update: NativeUpdateSnapshot,
+    val permissions: NativePermissionSnapshot,
 )
 
 data class NativeConnectionSnapshot(
@@ -276,6 +291,9 @@ data class NativeDeviceSnapshot(
     val swipeGesture: String?,
     val longTap: String?,
     val gestureOptions: List<String>,
+    val tripleTapOptions: List<String>,
+    val swipeGestureOptions: List<String>,
+    val longTapOptions: List<String>,
     val inEar: Boolean?,
     val model: String?,
     val firmwareVersion: String?,
@@ -311,6 +329,9 @@ data class NativeDeviceSnapshot(
             swipeGesture = state.gestures.swipeGesture,
             longTap = state.gestures.longTap,
             gestureOptions = state.gestures.doubleTapOptions,
+            tripleTapOptions = state.gestures.tripleTapOptions,
+            swipeGestureOptions = state.gestures.swipeGestureOptions,
+            longTapOptions = state.gestures.longTapOptions,
             inEar = state.wearing.inEar,
             model = state.deviceInfo.model,
             firmwareVersion = state.deviceInfo.firmwareVersion,

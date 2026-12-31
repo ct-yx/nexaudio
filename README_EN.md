@@ -22,7 +22,7 @@
 </p>
 
 > **Current development branch: `codex/nexaudio-rebrand`**
-> **Current development version: v3.0.13 / versionCode 113**
+> **Current development version: v3.0.14 / versionCode 114**
 > **Current public stable version: v4.6.0 / versionCode 103**
 > The old Compose pages were removed from the production graph. The new presentation layer is rebuilt with Flutter Add-to-App and `prism_ui`.
 > RFCOMM/SPP, model adapters, the foreground connection service and system tile remain native and are exposed through typed snapshots and semantic commands.

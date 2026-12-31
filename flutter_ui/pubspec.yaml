@@ -1,7 +1,7 @@
 name: nexaudio_ui
 description: Flutter presentation layer for NexAudio｜声域.
 publish_to: none
-version: 3.0.13+113
+version: 3.0.14+114
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
@@ -15,6 +15,8 @@ dependencies:
 
 dev_dependencies:
   flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
 
 flutter:
   module:

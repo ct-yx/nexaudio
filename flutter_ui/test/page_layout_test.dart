@@ -1,0 +1,150 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nexaudio_ui/src/app_shell.dart';
+import 'package:nexaudio_ui/src/app_state.dart';
+import 'package:nexaudio_ui/src/native_bridge.dart';
+import 'package:nexaudio_ui/src/pages/gesture_page.dart';
+import 'package:nexaudio_ui/src/pages/settings_page.dart';
+import 'package:nexaudio_ui/src/widgets/ui.dart';
+import 'package:prism_ui/prism_ui.dart';
+
+void main() {
+  testWidgets('settings options stay visible and tappable at large text sizes', (tester) async {
+    final bridge = _TestBridge();
+    final state = _TestAppState(bridge);
+    await _pumpPage(tester, PrismScaffold(
+      bar: const PrismAppBar(title: Text('设置')),
+      body: SettingsPage(appState: state),
+    ));
+
+    for (final label in ['跟随系统', '浅色', '深色', '简体中文', 'English', '繁體中文']) {
+      final text = find.text(label);
+      expect(text.hitTestable(), findsOneWidget, reason: label);
+      final target = find.ancestor(of: text, matching: find.byType(PressSurface)).first;
+      expect(tester.getSize(target).height, greaterThanOrEqualTo(44));
+    }
+    await tester.tap(find.text('繁體中文'));
+    await tester.pumpAndSettle();
+    expect(bridge.calls, ['locale:zh-TW']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('settings can scroll the last action clear of the bottom dock', (tester) async {
+    final state = _TestAppState(_TestBridge());
+    await _pumpPage(tester, AppShell(appState: state), textScale: 1.6);
+    final dock = find.byType(NavigationDock);
+    tester.widget<NavigationDock>(dock).onSelected(3);
+    await tester.pumpAndSettle();
+
+    final list = find.byType(ListView);
+    expect(tester.getTopLeft(list).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.byType(PrismAppBar)).dy));
+    expect(tester.getBottomLeft(list).dy, greaterThan(tester.getTopLeft(dock).dy));
+    final legal = find.text('法律与隐私');
+    final scrollable = find.descendant(of: list, matching: find.byType(Scrollable));
+    await tester.scrollUntilVisible(legal, 300, scrollable: scrollable);
+    final position = tester.state<ScrollableState>(scrollable).position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(legal).dy, lessThan(tester.getTopLeft(dock).dy));
+    expect(legal.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('permission guidance waits for an action and keeps notifications optional', (tester) async {
+    final bridge = _TestBridge();
+    final state = _TestAppState(bridge)..setPermissions(discoveryGranted: false);
+    await _pumpPage(tester, AppShell(appState: state), textScale: 1.6);
+
+    expect(bridge.calls, isEmpty);
+    await tester.tap(find.text('设置蓝牙权限'));
+    await tester.pumpAndSettle();
+    expect(find.text('稍后设置'), findsOneWidget);
+    await tester.tap(find.text('授权附近设备'));
+    await tester.pumpAndSettle();
+    expect(bridge.calls, ['discovery']);
+
+    state.setPermissions(discoveryGranted: true);
+    await tester.pumpAndSettle();
+    expect(find.text('已开启'), findsOneWidget);
+    expect(find.text('授权附近设备'), findsNothing);
+    expect(find.text('开启连接通知'), findsOneWidget);
+    await tester.tap(find.text('打开系统应用设置'));
+    await tester.pumpAndSettle();
+    expect(bridge.calls, ['discovery', 'system settings']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('gesture choices are limited to the options for that gesture', (tester) async {
+    final bridge = _TestBridge();
+    final state = _TestAppState(bridge)
+      ..snapshot = NativeSnapshot.fromMap({
+        'device': {
+          'gesture_options': ['tap_action_next'],
+          'swipe_gesture': 'tap_action_off',
+          'swipe_gesture_options': ['tap_action_off', 'tap_action_change_volume'],
+        },
+      });
+    await _pumpPage(tester, GesturePage(appState: state));
+
+    expect(find.text('长按'), findsNothing);
+    expect(find.text('下一曲'), findsNWidgets(2));
+    await tester.tap(find.text('调节音量'));
+    await tester.pumpAndSettle();
+    expect(bridge.calls, ['gesture:swipe_gesture:tap_action_change_volume']);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+Future<void> _pumpPage(WidgetTester tester, Widget home, {double textScale = 2}) async {
+  const size = Size(320, 900);
+  const safePadding = FakeViewPadding(top: 24, bottom: 48);
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  tester.view.padding = safePadding;
+  tester.view.viewPadding = safePadding;
+  addTearDown(() {
+    tester.view.resetDevicePixelRatio();
+    tester.view.resetPhysicalSize();
+    tester.view.resetPadding();
+    tester.view.resetViewPadding();
+  });
+  await tester.pumpWidget(PrismApp(
+    home: home,
+    textScale: textScale,
+    builder: (_, child) => ViewScope(size: size, isMobile: true, child: child!),
+  ));
+  await tester.pumpAndSettle();
+}
+
+class _TestAppState extends AppState {
+  _TestAppState(super.bridge);
+
+  void setPermissions({required bool discoveryGranted}) {
+    snapshot = NativeSnapshot.fromMap({
+      'permissions': {
+        'can_scan': discoveryGranted,
+        'can_connect': discoveryGranted,
+        'uses_nearby_devices': true,
+        'notifications_enabled': false,
+      },
+    });
+    notifyListeners();
+  }
+}
+
+class _TestBridge extends NativeBridge {
+  final calls = <String>[];
+
+  @override
+  Future<void> setLocale(String value) async => calls.add('locale:$value');
+
+  @override
+  Future<void> requestDiscoveryPermissions() async => calls.add('discovery');
+
+  @override
+  Future<void> openPermissionSettings() async => calls.add('system settings');
+
+  @override
+  Future<void> setGesture(String target, String value) async => calls.add('gesture:$target:$value');
+}

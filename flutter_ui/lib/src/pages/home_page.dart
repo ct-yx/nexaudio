@@ -10,18 +10,24 @@ class HomePage extends StatelessWidget {
     required this.appState,
     required this.onOpenScan,
     required this.onOpenDevice,
+    required this.onOpenPermissions,
   });
 
   final AppState appState;
   final VoidCallback onOpenScan;
   final VoidCallback onOpenDevice;
+  final VoidCallback onOpenPermissions;
 
   @override
   Widget build(BuildContext context) {
     final snapshot = appState.snapshot;
     final connection = snapshot.connection;
-    final device = snapshot.device;
-    final hasDevice = connection.deviceName != null || device.model != null;
+    final needsPermission = snapshot.permissions?.canConnect == false;
+    final (actionLabel, openNextPage) = needsPermission
+        ? ('设置蓝牙权限', onOpenPermissions)
+        : connection.isReady
+            ? ('打开设备', onOpenDevice)
+            : ('扫描并连接', onOpenScan);
 
     return PageScroll(
       children: [
@@ -30,36 +36,17 @@ class HomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  EarbudIcon(
-                    size: 30,
-                    color: context.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          connection.deviceName ?? '还没有连接耳机',
-                          style: AppTextStyle.title2.of(context, emphasized: true),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          hasDevice
-                              ? '${connection.label} · ${connection.systemLink == 'connected' ? '系统蓝牙已连接' : '等待系统蓝牙'}'
-                              : '连接华为或荣耀耳机后管理 ANC、音频和手势',
-                          style: AppTextStyle.subheadline.of(context).copyWith(
-                                color: context.colorScheme.onSurfaceVariant,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  StatusBadge(connection.label, positive: connection.isReady),
-                ],
+              DeviceHeading(
+                title: connection.deviceName ?? '连接耳机',
+                detail: needsPermission
+                    ? '允许访问附近设备后，即可扫描和控制蓝牙耳机。'
+                    : connection.deviceName == null
+                        ? '扫描附近设备，或连接已经配对的耳机。'
+                        : connection.systemLink == 'connected'
+                            ? '系统蓝牙已连接'
+                            : '等待系统蓝牙连接',
+                status: needsPermission ? '等待授权' : connection.label,
+                connected: connection.isReady,
               ),
               if (connection.isFailed && connection.reason != null) ...[
                 const SizedBox(height: 12),
@@ -75,12 +62,8 @@ class HomePage extends StatelessWidget {
                 children: [
                   Expanded(
                     child: FilledButton(
-                      onPressed: connection.isBusy
-                          ? null
-                          : connection.isReady
-                              ? onOpenDevice
-                              : onOpenScan,
-                      child: Text(connection.isReady ? '打开设备' : '扫描并连接'),
+                      onPressed: !needsPermission && connection.isBusy ? null : openNextPage,
+                      child: Text(actionLabel),
                     ),
                   ),
                   if (connection.isReady) ...[
@@ -96,7 +79,7 @@ class HomePage extends StatelessWidget {
             ],
           ),
         ),
-        SectionHeader('已保存设备', caption: '连接成功后会自动记录设备地址'),
+        const SectionHeader('已保存设备'),
         if (snapshot.savedDevices.isEmpty)
           Panel(
             child: Column(
@@ -138,20 +121,21 @@ class HomePage extends StatelessWidget {
                           : '已保存',
                   positive: saved.controlConnected,
                 ),
-                onPressed: () => appState.run(appState.bridge.connect(saved.address)),
+                onPressed: needsPermission
+                    ? onOpenPermissions
+                    : () => appState.run(appState.bridge.connect(saved.address)),
               ),
             ),
           ),
-        SectionHeader('快速入口'),
-        Panel(
-          onPressed: onOpenScan,
-          child: ListRow(
-            leading: const Text('⌁'),
-            title: const Text('扫描附近设备'),
-            subtitle: const Text('读取系统已配对设备并发现新耳机'),
+        if (connection.isReady && !needsPermission) ...[
+          const SizedBox(height: 8),
+          ActionRow(
+            title: '连接其他耳机',
+            subtitle: '查看已配对和附近的设备',
+            onPressed: onOpenScan,
             trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),
           ),
-        ),
+        ],
       ],
     );
   }

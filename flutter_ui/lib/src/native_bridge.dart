@@ -30,6 +30,14 @@ class NativeBridge {
 
   Future<void> refreshSavedDevices() => _invoke('refresh_saved_devices');
 
+  Future<void> requestDiscoveryPermissions() =>
+      _invoke('request_discovery_permissions');
+
+  Future<void> requestNotificationPermission() =>
+      _invoke('request_notification_permission');
+
+  Future<void> openPermissionSettings() => _invoke('open_permission_settings');
+
   Future<void> startScan() => _invoke('start_scan');
 
   Future<void> stopScan() => _invoke('stop_scan');

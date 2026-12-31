@@ -100,21 +100,18 @@ class PageScroll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // PrismScaffold already reserves the app bar in MediaQuery.padding.
-    // Use that actual inset instead of the floating status-bar scope, which
-    // left the first card under the toolbar on some Android window modes.
-    final mediaTop = MediaQuery.paddingOf(context).top;
-    final top = math.max(mediaTop + 12, context.contentTopPadding).toDouble();
-    final systemBottom = MediaQuery.paddingOf(context).bottom;
+    final safePadding = MediaQuery.paddingOf(context);
+    const contentGap = 12.0;
+    final top = math.max(safePadding.top, context.contentTopPadding - contentGap);
     final dockInset = BottomInsetScope.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: systemBottom),
+      // The transparent app bar sits above the viewport. The glass dock at
+      // the other end intentionally renders over scrolling cards.
+      padding: EdgeInsets.only(top: top, bottom: safePadding.bottom),
       child: ListView(
         key: key,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        // Keep the viewport behind the glass and add room to scroll the last
-        // row above it once the list reaches the end.
-        padding: EdgeInsets.fromLTRB(16, top, 16, 24 + dockInset),
+        padding: EdgeInsets.fromLTRB(16, contentGap, 16, 24 + dockInset),
         children: children,
       ),
     );
@@ -145,11 +142,14 @@ class SectionHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: AppTextStyle.headline.of(context).copyWith(
-                        color: context.colorScheme.onSurface,
-                      ),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: AppTextStyle.headline.of(context).copyWith(
+                          color: context.colorScheme.onSurface,
+                        ),
+                  ),
                 ),
                 if (caption != null) ...[
                   const SizedBox(height: 3),
@@ -254,6 +254,46 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
+class DeviceHeading extends StatelessWidget {
+  const DeviceHeading({
+    super.key,
+    required this.title,
+    required this.status,
+    this.detail,
+    this.connected = false,
+  });
+
+  final String title;
+  final String status;
+  final String? detail;
+  final bool connected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        EarbudIcon(size: 30, color: context.colorScheme.primary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: AppTextStyle.title2.of(context, emphasized: true)),
+              if (detail != null) ...[
+                const SizedBox(height: 4),
+                Text(detail!, style: context.listSubtitleStyle),
+              ],
+              const SizedBox(height: 8),
+              StatusBadge(status, positive: connected),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class ActionRow extends StatelessWidget {
   const ActionRow({
     super.key,
@@ -288,9 +328,7 @@ class ActionRow extends StatelessWidget {
   }
 }
 
-/// A segmented control that keeps every semantic label readable at larger
-/// text sizes. The upstream control is fixed-height and ellipsizes labels;
-/// protocol values such as `dynamic` then become misleading on real devices.
+/// Keeps all options visible by letting labels size their targets and wrap.
 class AdaptiveSegmentedControl<T> extends StatelessWidget {
   const AdaptiveSegmentedControl({
     super.key,
@@ -300,37 +338,38 @@ class AdaptiveSegmentedControl<T> extends StatelessWidget {
   });
 
   final List<(T, String)> segments;
-  final T value;
+  final T? value;
   final ValueChanged<T> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final scale =
-        MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.8).toDouble();
-    final height = 44 * scale;
-    final children = <Widget>[
-      for (final (option, label) in segments)
-        SizedBox(
-          width: math
-              .max(72.0, math.min(132.0, (label.runes.length * 14 + 24) * scale))
-              .toDouble(),
-          height: height,
-          child: PressSurface(
-            fill: option == value ? scheme.primary : const Color(0x00000000),
-            shape: AppShape.full,
-            look: option == value ? PressLook.none : PressLook.ink,
-            selected: option == value,
-            ringStandsOff: option == value,
-            onPressed: option == value ? () {} : () => onChanged(option),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: context.raisedSurfaceLevel.colorOf(scheme),
+        shape: AppShape.all(AppCorner.xl),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            for (final (option, label) in segments)
+              PressSurface(
+                fill: option == value ? scheme.primary : const Color(0x00000000),
+                shape: AppShape.full,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                minimum: const BoxConstraints(minWidth: 64, minHeight: 44),
+                look: option == value ? PressLook.none : PressLook.ink,
+                selected: option == value,
+                ringStandsOff: option == value,
+                onPressed: () {
+                  if (option != value) onChanged(option);
+                },
                 child: Text(
                   label,
                   textAlign: TextAlign.center,
-                  maxLines: 2,
-                  softWrap: true,
                   style: AppTextStyle.subheadline
                       .of(context, emphasized: option == value)
                       .copyWith(
@@ -340,33 +379,12 @@ class AdaptiveSegmentedControl<T> extends StatelessWidget {
                       ),
                 ),
               ),
-            ),
-          ),
-        ),
-    ];
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(scheme),
-        shape: AppShape.full,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(1000),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.all(4),
-          child: Row(mainAxisSize: MainAxisSize.min, children: children),
+          ],
         ),
       ),
     );
   }
 }
-
-Widget valueText(BuildContext context, String? value) => Text(
-      value ?? '—',
-      style: AppTextStyle.subheadline.of(context).copyWith(
-            color: context.colorScheme.onSurfaceVariant,
-          ),
-    );
 
 String percent(int? value) => value == null ? '—' : '$value%';
 

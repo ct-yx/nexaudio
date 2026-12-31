@@ -135,6 +135,9 @@ class DeviceSnapshot {
     this.swipeGesture,
     this.longTap,
     this.gestureOptions = const <String>[],
+    this.tripleTapOptions = const <String>[],
+    this.swipeGestureOptions = const <String>[],
+    this.longTapOptions = const <String>[],
     this.inEar,
     this.model,
     this.firmwareVersion,
@@ -169,6 +172,9 @@ class DeviceSnapshot {
   final String? swipeGesture;
   final String? longTap;
   final List<String> gestureOptions;
+  final List<String> tripleTapOptions;
+  final List<String> swipeGestureOptions;
+  final List<String> longTapOptions;
   final bool? inEar;
   final String? model;
   final String? firmwareVersion;
@@ -212,6 +218,9 @@ class DeviceSnapshot {
       swipeGesture: map['swipe_gesture'] as String?,
       longTap: map['long_tap'] as String?,
       gestureOptions: stringList(map['gesture_options']),
+      tripleTapOptions: stringList(map['triple_tap_options']),
+      swipeGestureOptions: stringList(map['swipe_gesture_options']),
+      longTapOptions: stringList(map['long_tap_options']),
       inEar: nullableBool(map['in_ear']),
       model: map['model'] as String?,
       firmwareVersion: map['firmware_version'] as String?,
@@ -386,6 +395,33 @@ class UpdateSnapshot {
   }
 }
 
+class PermissionSnapshot {
+  const PermissionSnapshot({
+    required this.canConnect,
+    required this.canScan,
+    required this.usesNearbyDevices,
+    required this.notificationsEnabled,
+  });
+
+  final bool canConnect;
+  final bool canScan;
+  final bool usesNearbyDevices;
+  final bool notificationsEnabled;
+
+  String get discoveryPermissionName => usesNearbyDevices ? '附近设备' : '位置信息';
+
+  static PermissionSnapshot? fromMap(Object? value) {
+    final map = asMap(value);
+    if (map.isEmpty) return null;
+    return PermissionSnapshot(
+      canConnect: nullableBool(map['can_connect']) ?? false,
+      canScan: nullableBool(map['can_scan']) ?? false,
+      usesNearbyDevices: nullableBool(map['uses_nearby_devices']) ?? true,
+      notificationsEnabled: nullableBool(map['notifications_enabled']) ?? false,
+    );
+  }
+}
+
 class NativeSnapshot {
   const NativeSnapshot({
     required this.connection,
@@ -396,6 +432,7 @@ class NativeSnapshot {
     required this.listening,
     required this.settings,
     required this.update,
+    this.permissions,
   });
 
   final ConnectionSnapshot connection;
@@ -406,6 +443,7 @@ class NativeSnapshot {
   final ListeningSnapshot listening;
   final SettingsSnapshot settings;
   final UpdateSnapshot update;
+  final PermissionSnapshot? permissions;
 
   factory NativeSnapshot.fromMap(Object? value) {
     final map = asMap(value);
@@ -427,6 +465,7 @@ class NativeSnapshot {
       listening: ListeningSnapshot.fromMap(map['listening']),
       settings: SettingsSnapshot.fromMap(map['settings']),
       update: UpdateSnapshot.fromMap(map['update']),
+      permissions: PermissionSnapshot.fromMap(map['permissions']),
     );
   }
 

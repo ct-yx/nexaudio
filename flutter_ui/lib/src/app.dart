@@ -71,12 +71,13 @@ class _NexAudioAppState extends State<NexAudioApp> {
 
   @override
   Widget build(BuildContext context) {
+    final highContrast = MediaQuery.maybeOf(context)?.highContrast ?? false;
     return PrismApp(
       title: brandDisplayName,
       theme: _lightTheme,
       darkTheme: _darkTheme,
       themeMode: _themeMode,
-      liquidGlass: LiquidGlassQuality.standard,
+      liquidGlass: highContrast ? null : LiquidGlassQuality.standard,
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
         final size = MediaQuery.sizeOf(context);
