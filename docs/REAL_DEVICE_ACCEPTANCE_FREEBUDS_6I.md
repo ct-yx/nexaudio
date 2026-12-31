@@ -13,8 +13,8 @@
 | ROM / 蓝牙栈备注 |  |
 | 耳机型号 | HUAWEI FreeBuds 6i |
 | 耳机固件 |  |
-| App 版本 / versionCode | v3.0.12 / 112 |
-| 安装包来源 | Actions [50594274337](https://github.com/ct-yx/nexaudio/actions/runs/50594274337)；Release APK 47,295,392 bytes，SHA-256=`28415cf2ea7dd3752f587b0acbaea18937a55a3a3a9ee1989bae6c65bb0ee67b` |
+| App 版本 / versionCode | v3.0.13 / 113 |
+| 安装包来源 | [该分支的 GitHub Actions](https://github.com/ct-yx/nexaudio/actions/workflows/build.yml?query=branch%3Acodex%2Fnexaudio-rebrand)，记录 Run 编号及 `v3.0.13-113` APK |
 | 测试日期 |  |
 | 测试人 |  |
 
@@ -45,9 +45,10 @@
 | UI-10 | 浅色主题 | 暖白图标、文字和卡片层级正确 |  |  |
 | UI-11 | 系统大字体 / 字体缩放 | 标题、按钮和长文本不重叠、不裁切 |  |  |
 | UI-12 | 横竖屏切换 | 页面状态保留，底部控件仍可点击 |  |  |
-| UI-13 | 底部安全区 | 所有页面底部没有整行异常空白，导航栏不遮挡内容 |  |  |
+| UI-13 | 手势导航和三键导航 | 列表末项可滚到底栏上方并点击，底栏避开系统导航区，页尾没有异常空白 |  |  |
 | UI-14 | 重复进入 / 返回 | 页面可重复打开，返回栈和状态正常 |  |  |
 | UI-15 | 进程重建 | 重建后设置和连接快照按预期恢复或明确显示未知 |  |  |
+| UI-16 | 液态玻璃底栏 | 深浅主题分别滚动设置页，玻璃随背后的卡片变化，点按或横拖时镜片跟随选中项 |  |  |
 
 ## 4. 蓝牙和能力路径
 

@@ -9,6 +9,44 @@ import 'pages/scan_page.dart';
 import 'pages/settings_page.dart';
 import 'widgets/ui.dart';
 
+const _destinations = [
+  NavigationDockDestination(glyph: _headphones, label: '设备'),
+  NavigationDockDestination(glyph: _sliders, label: '控制'),
+  NavigationDockDestination(glyph: _chart, label: '统计'),
+  NavigationDockDestination(glyph: _settings, label: '设置'),
+];
+
+const _headphones = Glyph([
+  GlyphPath('M4.5 14 V11 A7.5 7.5 0 0 1 19.5 11 V14', role: GlyphRole.line),
+  GlyphBox(4.5, 12.5, 8.5, 20, 1.8, role: GlyphRole.line),
+  GlyphBox(15.5, 12.5, 19.5, 20, 1.8, role: GlyphRole.line),
+]);
+
+const _sliders = Glyph([
+  GlyphPath(
+    'M6 4 V9 M6 13 V20 M12 4 V13 M12 17 V20 M18 4 V6 M18 10 V20',
+    role: GlyphRole.line,
+  ),
+  GlyphCircle(6, 11, 2, role: GlyphRole.line),
+  GlyphCircle(12, 15, 2, role: GlyphRole.line),
+  GlyphCircle(18, 8, 2, role: GlyphRole.line),
+]);
+
+const _chart = Glyph([
+  GlyphPath('M5.5 19 V13 M12 19 V9 M18.5 19 V5', role: GlyphRole.line),
+]);
+
+const _settings = Glyph([
+  GlyphPath(
+    'M10 3 H14 L14.8 5.6 L17.2 6.9 L19.8 6.4 L21.8 9.8 L20 12 '
+    'L21.8 14.2 L19.8 17.6 L17.2 17.1 L14.8 18.4 L14 21 H10 '
+    'L9.2 18.4 L6.8 17.1 L4.2 17.6 L2.2 14.2 L4 12 L2.2 9.8 '
+    'L4.2 6.4 L6.8 6.9 L9.2 5.6 Z',
+    role: GlyphRole.line,
+  ),
+  GlyphCircle(12, 12, 3, role: GlyphRole.line),
+]);
+
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.appState});
 
@@ -34,9 +72,11 @@ class _AppShellState extends State<AppShell> {
     return AnimatedBuilder(
       animation: widget.appState,
       builder: (context, _) {
-        final titles = <String>['设备', '控制', '统计', '设置'];
+        // PageScroll leaves room for the system bar separately.
+        final dockInset = NavigationDock.insetOf(context) -
+            MediaQuery.paddingOf(context).bottom;
         return PrismScaffold(
-          bar: PrismAppBar(title: Text(titles[selectedIndex])),
+          bar: PrismAppBar(title: Text(_destinations[selectedIndex].label)),
           // Only the visible page listens to runtime updates. The previous
           // IndexedStack rebuilt every page on every battery/log event, which
           // made the new UI feel heavier than the native connection layer.
@@ -53,16 +93,15 @@ class _AppShellState extends State<AppShell> {
               _ => SettingsPage(appState: widget.appState),
             },
           ),
-          footInset: NavigationBar.height,
-          foot: NavigationBar(
-            selectedIndex: selectedIndex,
-            onDestinationSelected: (index) => setState(() => selectedIndex = index),
-            destinations: const [
-              NavigationDestination(icon: Text('⌂'), label: '设备'),
-              NavigationDestination(icon: Text('◉'), label: '控制'),
-              NavigationDestination(icon: Text('◒'), label: '统计'),
-              NavigationDestination(icon: Text('⋯'), label: '设置'),
-            ],
+          footInset: dockInset,
+          foot: SafeArea(
+            top: false,
+            bottom: false,
+            child: NavigationDock(
+              selectedIndex: selectedIndex,
+              onSelected: (index) => setState(() => selectedIndex = index),
+              destinations: _destinations,
+            ),
           ),
         );
       },

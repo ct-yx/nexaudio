@@ -110,7 +110,8 @@ def main() -> int:
     for required in (
         "PrismApp(",
         "PrismScaffold(",
-        "NavigationBar(",
+        "NavigationDock(",
+        "NavigationDock.insetOf(",
         "SegmentedControl<",
         "EventChannel('fxxkhilife/native_ui_state')",
     ):

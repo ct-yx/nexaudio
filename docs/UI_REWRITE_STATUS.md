@@ -1,10 +1,10 @@
 # NexAudio 新 UI 当前状态
 
-> 更新时间：2026-12-20
+> 更新时间：2027-01-01
 > 当前分支：`codex/nexaudio-rebrand`
 > GitHub 默认分支：`codex/nexaudio-rebrand`
 
-当前应用开发版本：v3.0.12 / versionCode 112。SoundPEATS H3、EDIFIER、QCY、Baseus Bass BP1 Pro、一加 Buds 4 实验适配器和 Rose Technics Ceramics 首批 profile 已接入；所有新增厂商仍待 Android 真机验收。
+当前开发测试版为 v3.0.13（versionCode 113）。SoundPEATS H3、EDIFIER、QCY、Baseus Bass BP1 Pro、一加 Buds 4 实验适配器和 Rose Technics Ceramics 首批 profile 已接入，新增厂商仍待 Android 真机验收。
 
 这是当前 UI 重写的唯一状态入口。旧 Compose、玻璃渲染和壁纸路线只在
 [`DEVELOPMENT_LOG_LEGACY.md`](./DEVELOPMENT_LOG_LEGACY.md)、[`docs/UI_BASELINE.md`](./UI_BASELINE.md)
@@ -12,10 +12,11 @@
 
 ## 当前基线
 
-- 代码基线：v3.0.12 已接入 Baseus BP1 Pro；Actions [`50594274337`](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) 对提交 `ac7555c` 通过 Flutter analyze、UI contract、Gradle 测试和 Debug/Release APK。
+- v3.0.12 接入了 Baseus BP1 Pro。Actions [`50594274337`](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) 对提交 `ac7555c` 通过 Flutter analyze、UI contract、Gradle 测试和 Debug/Release APK。
 - Pages 部署 [`50586879159`](https://github.com/ct-yx/nexaudio/actions/runs/50586879159) 成功。
 - v3.0.12 Release APK：47,295,392 bytes，SHA-256=`28415cf2ea7dd3752f587b0acbaea18937a55a3a3a9ee1989bae6c65bb0ee67b`；`com.freebuds.controller` / versionCode=112，APK v2 签名校验通过。
-- 连接和设置已由 FreeBuds 6i 真机确认；上一版截图发现的字体重叠、模式标签截断、底部覆盖和玻璃不可见问题已在提交 `583c93b` 修复。新 APK 的手机回归仍待用户安装后确认。
+- 连接和设置已由 FreeBuds 6i 真机确认。提交 `583c93b` 调整了字体行高和模式标签，后续反馈确认底栏玻璃仍不明显。
+- v3.0.13 使用 Prism 浮动玻璃底栏，让列表内容在玻璃下经过。玻璃效果、标签切换和列表末项操作待真机验收。
 - P1 验收路径和结果表见 [`REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
 
 ## 当前架构
@@ -49,10 +50,10 @@ EarbudConnectionManager / RFCOMM-SPP / 型号适配器
 | Flutter `prism_ui` 页面接入 | `flutter_ui/lib/src/pages/` 覆盖首页、扫描、设备、手势、统计和设置 |
 | 原生连接 API 规范化 | `EarbudRuntime`、`RuntimeCommand`、`RuntimeSnapshot` 和 `NativeUiController` 已建立 |
 | 上游新型号能力迁移 | FreeBuds 3、HONOR Earbuds S2、FreeBuds Pro 5、FreeClip 2 已进入原生能力表；仍待各型号 Android 实测 |
-| 底部空白布局修复 | `PrismScaffold.footInset` 使用导航栏高度；`PageScroll` 使用 `contentTopPadding` 和 `bottomInset` |
+| 底栏与列表布局 | `NavigationDock.insetOf` 提供底栏尺寸，`PageScroll` 在列表末尾留出底栏空间，系统导航区由视口单独避让 |
 | 耳机图标回归 | `flutter_ui/lib/src/widgets/ui.dart` 的 `EarbudIcon` 统一绘制双耳机和充电盒 |
 | 默认分支切换 | `gh repo view` 已确认默认分支为 `codex/nexaudio-rebrand` |
-| 真机截图驱动的布局修复 | `PageScroll` 视口边界、`ActionRow` 自适应高度、语义化模式标签、Liquid Glass 卡片/dock | 提交 `583c93b`；v3.0.12 仍需云端构建和手机回归 |
+| 真机截图驱动的布局修正 | `ActionRow` 自适应高度、语义化模式标签、Liquid Glass 卡片见提交 `583c93b`。底栏修正在 v3.0.13，待手机回归。 |
 | SOUNDPEATS H3 原生协议接入 | `EarbudAdapter → EarbudSession → RfcommSppTransport`，独立 SoundPEATS 帧协议和写后读回 | 代码已接入 v3.0.10；依赖 OpenPeats MIT/H3 公开实测；Android 真机仍待验证 |
 | EDIFIER W820NB / W820NB Double Gold / W200BT Plus 原生协议接入 | 服务记录 RFCOMM、AA/BB/CC 帧编解码、型号能力过滤和写后读回 | 代码已接入 v3.0.10；依据 EdifierCtrl MIT 公开协议；Android 真机仍待验证 |
 | QCY BLE GATT 原生协议接入 | `BleGattTransport`、0xFF 帧编解码、MeloBuds Pro/HT08 能力表和写后读回 | 代码已接入 v3.0.10；依据 OpenQCY MIT 和 Quicky 公共协议；Android 真机仍待验证 |
@@ -62,12 +63,14 @@ EarbudConnectionManager / RFCOMM-SPP / 型号适配器
 
 ## 云端构建证据
 
+v3.0.13 的测试包与构建报告见[开发分支 Actions](https://github.com/ct-yx/nexaudio/actions/workflows/build.yml?query=branch%3Acodex%2Fnexaudio-rebrand)。
+
 v3.0.12 的 Run [`50594274337`](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) 已成功生成 Debug/Release APK；Release APK 为 47,295,392 bytes，SHA-256=`28415cf2ea7dd3752f587b0acbaea18937a55a3a3a9ee1989bae6c65bb0ee67b`。
 
 ```text
-NexAudio-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
-NexAudio-debug-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
-automated-test-report-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
+NexAudio-UI_GLASS_BITMAP_FIX_V1-v3.0.12-112
+NexAudio-debug-UI_GLASS_BITMAP_FIX_V1-v3.0.12-112
+automated-test-report-UI_GLASS_BITMAP_FIX_V1-v3.0.12-112
 ```
 
 该 v3.0.12 包含 Baseus BP1 Pro 代码，但仍不能作为 Baseus 真机兼容性结论。
@@ -76,7 +79,7 @@ automated-test-report-UI_GLASS_BITMAP_FIX_V1-v3.0.10-110
 
 ## 待完成
 
-1. 在 FreeBuds 6i 真机安装 v3.0.12 Release APK，检查所有页面的底部安全区、字体、模式标签和 Liquid Glass。
+1. 在 FreeBuds 6i 真机安装 v3.0.13 Release APK，检查浮动底栏的玻璃效果、标签切换、手势和三键导航下的列表末项，以及各页面的字体和模式标签。
 2. 使用 FreeBuds 6i 完成扫描、连接、断开、后台重连、ANC/音频/手势读回和日志导出路径。
 3. 对 SOUNDPEATS H3、EDIFIER 三个型号、QCY MeloBuds Pro/HT08、一加 Buds 4、Baseus Bass BP1 Pro 分别收集 Android 连接、能力和写后读回实测日志。
 4. 上述适配器已进入生产代码，但还没有真机连接、读回和重连报告；RoseLink 仅先收录 Ceramics U/MK2，Baseus 仅先收录 BP1 Pro，其他型号不自动推断。

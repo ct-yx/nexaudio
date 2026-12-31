@@ -4,7 +4,7 @@
 >
 > 当前 UI 使用 Flutter Add-to-App + `prism_ui`，连接服务、RFCOMM/SPP 协议和型号适配器仍由原生层负责；本页只记录当前重构分支的可审计状态。
 
-## 当前基线（2026-12-20）
+## v3.0.12 基线（2026-12-20）
 
 - 当前分支为 codex/nexaudio-rebrand，GitHub 默认分支保持一致；当前开发基线为 v3.0.12，本地包含 Baseus BP1 Pro、OPPO 编译修复和 RoseLink Ceramics profile。
 - UI 修复提交为 [`583c93b`](https://github.com/ct-yx/nexaudio/commit/583c93b400084ce08299a784f6b86b8728d3db88)；多厂商适配提交为 `e8e9ffd`、`6a06a76`、`0d722c9`。
@@ -151,3 +151,11 @@
 - versionCode: 112
 - versionName: 3.0.12
 - tag: v3.0.12
+
+## v3.0.13 (2027-01-01)
+
+### 开发测试
+- 使用 Prism 浮动玻璃底栏。让列表内容在玻璃下滚动，列表末项可滑至底栏上方。
+- FreeBuds 6i 真机待确认玻璃效果、标签切换及手势导航和三键导航下的末项操作。
+- versionCode: 113
+- versionName: 3.0.13

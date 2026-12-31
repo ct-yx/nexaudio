@@ -7,17 +7,16 @@
 
 当前状态的简明入口：[`UI_REWRITE_STATUS.md`](./UI_REWRITE_STATUS.md)。本计划保留架构约束和后续验收清单，不再重复维护另一份版本摘要。
 
-## 当前执行基线（2026-12-20）
+## 当前执行基线（2027-01-01）
 
-- 本轮代码基线为 v3.0.12，已接入 Baseus Bass BP1 Pro 实验适配器；Actions [`50594274337`](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) 已通过 Flutter、UI contract、Gradle 测试和 Debug/Release APK。
-- Pages 部署 [`50594273429`](https://github.com/ct-yx/nexaudio/actions/runs/50594273429) 成功。云端/静态门禁不替代 v3.0.12 APK 的真机视觉回归和新增厂商控制通道回归。
-- FreeBuds 6i 已确认连接和设置逻辑正常；上一版 UI 截图中的重叠、截断、底部覆盖和玻璃层次问题已修复，等待本轮 APK 回归。P1 测试矩阵见 [`REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md`](./REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
+- 当前测试版为 v3.0.13，调整浮动玻璃底栏及滚动区域。构建记录见 [UI 当前状态](./UI_REWRITE_STATUS.md)。
+- FreeBuds 6i 已确认连接和设置逻辑正常；浮动玻璃底栏、字体和模式标签待手机回归。P1 测试矩阵见 [FreeBuds 6i 真机验收](./REAL_DEVICE_ACCEPTANCE_FREEBUDS_6I.md)。
 
 | 当前阶段 | 状态 | 证据边界 |
 | --- | --- | --- |
 | P0 文档基线 | [x] | 当前提交、Actions、Pages、FreeBuds 6i 基线已记录；未验收项已标出 |
 | P1 FreeBuds 6i 真机闭环 | [~] | 连接和设置已实测正常；新 UI 回归截图待验收 |
-| P2 真机结果驱动的 UI 修正 | [x] | 提交 `583c93b` 修复视口、字体行高、模式标签和玻璃材质；新 APK 仍需回归 |
+| P2 真机结果驱动的 UI 修正 | [~] | v3.0.13 已调整底栏和滚动区域，手机视觉与交互待验收 |
 | P3 性能与包体基线 | [ ] | 依赖同一台真机的启动、帧时间、内存和 APK 文件数据 |
 | P4 连接 API / 能力契约收口 | [ ] | 依赖 P1 发现的真实协议问题；现有语义接缝继续保留 |
 | P5 新型号与国产厂商扩展 | [~] | Huawei 上游型号、SOUNDPEATS H3、EDIFIER 三型号、QCY BLE、Baseus BP1 Pro、一加 Buds 4 实验适配器和 RoseLink Ceramics U/MK2 profile 已接入；Android 真机门禁全部未完成；OPPO/realme 其他型号、小米/Redmi、vivo/iQOO 仍是研究卡 |
@@ -196,4 +195,4 @@ ui-contract
 ./gradlew --no-daemon clean test assembleDebug assembleRelease
 ```
 
-当前证据边界：Actions [50594274337](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) 在提交 ac7555c 上通过 Flutter 分析、UI contract、diff-check、Kotlin 编译、JVM 测试和 Debug/Release APK 打包；这证明 v3.0.12 的源码可以通过云端门禁，不证明真实 Android 设备上的视觉回归、后台重连、新增厂商兼容性或无障碍体验已验收。本机当前没有可用 adb 设备。
+云端报告记录 Flutter 分析、UI contract、diff-check、Kotlin 编译、JVM 测试和 Debug/Release APK 打包。手机视觉、后台重连、新增厂商兼容性和无障碍体验按真机报告验收。

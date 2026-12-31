@@ -105,16 +105,16 @@ class PageScroll extends StatelessWidget {
     // left the first card under the toolbar on some Android window modes.
     final mediaTop = MediaQuery.paddingOf(context).top;
     final top = math.max(mediaTop + 12, context.contentTopPadding).toDouble();
-    final bottomInset = context.bottomInset;
+    final systemBottom = MediaQuery.paddingOf(context).bottom;
+    final dockInset = BottomInsetScope.of(context);
     return Padding(
-      // PrismScaffold paints the navigation bar above the body. Constraining
-      // the scroll view here makes the bar a real viewport boundary instead
-      // of letting the last row render underneath it.
-      padding: EdgeInsets.only(bottom: bottomInset),
+      padding: EdgeInsets.only(bottom: systemBottom),
       child: ListView(
         key: key,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.fromLTRB(16, top, 16, 24),
+        // Keep the viewport behind the glass and add room to scroll the last
+        // row above it once the list reaches the end.
+        padding: EdgeInsets.fromLTRB(16, top, 16, 24 + dockInset),
         children: children,
       ),
     );
