@@ -32,7 +32,7 @@ class BluetoothScanner(private val context: Context) {
     val found = mutableListOf<ScannedDevice>()
     private var receiver: BroadcastReceiver? = null
 
-    fun startScan(discoverNearby: Boolean, complete: (Boolean) -> Unit) {
+    fun startScan(discoverNearby: Boolean = true, complete: (Boolean) -> Unit) {
         this.callback = complete
         completionDelivered = false
         found.clear()

@@ -35,7 +35,6 @@
 
 ## 当前架构
 
-上一轮成功 artifact（提交 `0d722c9`，不能代表当前提交）：
 ```text
 Flutter prism_ui 页面
     ↓ 类型化快照 / 语义命令
@@ -77,7 +76,7 @@ EarbudConnectionManager / RFCOMM-SPP / 型号适配器
 
 ## 云端构建证据
 
-v3.0.14 的测试包与构建报告见[开发分支 Actions](https://github.com/ct-yx/nexaudio/actions/workflows/build.yml?query=branch%3Acodex%2Fnexaudio-rebrand)。
+v3.0.14 APK 在[正式测试版](https://github.com/ct-yx/nexaudio/releases/tag/v3.0.14)下载，构建报告见[开发分支 Actions](https://github.com/ct-yx/nexaudio/actions/workflows/build.yml?query=branch%3Acodex%2Fnexaudio-rebrand)。
 
 v3.0.12 的 Run [`50594274337`](https://github.com/ct-yx/nexaudio/actions/runs/50594274337) 已成功生成 Debug/Release APK；Release APK 为 47,295,392 bytes，SHA-256=`28415cf2ea7dd3752f587b0acbaea18937a55a3a3a9ee1989bae6c65bb0ee67b`。
 
