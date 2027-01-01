@@ -5,6 +5,7 @@ import 'package:nexaudio_ui/src/app_state.dart';
 import 'package:nexaudio_ui/src/native_bridge.dart';
 import 'package:nexaudio_ui/src/pages/gesture_page.dart';
 import 'package:nexaudio_ui/src/pages/settings_page.dart';
+import 'package:nexaudio_ui/src/prism_localizations.dart';
 import 'package:nexaudio_ui/src/widgets/ui.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -127,6 +128,7 @@ Future<void> _pumpPage(WidgetTester tester, Widget home, {double textScale = 2})
   await tester.pumpWidget(PrismApp(
     home: home,
     textScale: textScale,
+    localizationsDelegates: const [NexAudioPrismLocalizations.delegate],
     builder: (_, child) => ViewScope(size: size, isMobile: true, child: child!),
   ));
   await tester.pumpAndSettle();

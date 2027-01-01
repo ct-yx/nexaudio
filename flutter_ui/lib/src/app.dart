@@ -6,6 +6,7 @@ import 'package:prism_ui/prism_ui.dart';
 import 'app_state.dart';
 import 'app_shell.dart';
 import 'native_bridge.dart';
+import 'prism_localizations.dart';
 import 'brand.dart';
 
 void runNexAudio() {
@@ -77,6 +78,7 @@ class _NexAudioAppState extends State<NexAudioApp> {
       theme: _lightTheme,
       darkTheme: _darkTheme,
       themeMode: _themeMode,
+      localizationsDelegates: const [NexAudioPrismLocalizations.delegate],
       liquidGlass: highContrast ? null : LiquidGlassQuality.standard,
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
