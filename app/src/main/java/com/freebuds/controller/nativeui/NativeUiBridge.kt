@@ -5,6 +5,7 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.embedding.engine.FlutterEngine
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -111,11 +112,18 @@ class NativeUiBridge(
                     result.success(null)
                 }
                 "set_gesture" -> {
-                    controller.setGesture(
-                        target = call.requiredString("target"),
-                        value = call.requiredString("value"),
-                    )
-                    result.success(null)
+                    val target = call.requiredString("target")
+                    val value = call.requiredString("value")
+                    scope.launch {
+                        try {
+                            controller.setGesture(target, value)
+                            result.success(null)
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            result.error("GESTURE_UNCONFIRMED", error.message, null)
+                        }
+                    }
                 }
                 "set_theme_mode" -> {
                     controller.setThemeMode(call.requiredString("value"))
@@ -269,7 +277,16 @@ private fun NativeUiSnapshot.toChannelMap(): Map<String, Any?> = mapOf(
         "triple_tap_options" to device.tripleTapOptions,
         "swipe_gesture_options" to device.swipeGestureOptions,
         "long_tap_options" to device.longTapOptions,
+        "long_tap_left" to device.longTapLeft,
+        "long_tap_right" to device.longTapRight,
+        "long_tap_in_call" to device.longTapInCall,
+        "long_tap_in_call_options" to device.longTapInCallOptions,
+        "noise_control_left" to device.noiseControlLeft,
+        "noise_control_right" to device.noiseControlRight,
+        "noise_control_options" to device.noiseControlOptions,
         "in_ear" to device.inEar,
+        "in_ear_left" to device.inEarLeft,
+        "in_ear_right" to device.inEarRight,
         "model" to device.model,
         "firmware_version" to device.firmwareVersion,
         "voice_language" to device.voiceLanguage,
@@ -293,6 +310,7 @@ private fun NativeUiSnapshot.toChannelMap(): Map<String, Any?> = mapOf(
         "today_ms" to listening.todayMs,
         "active_days" to listening.activeDays,
         "streak_days" to listening.streakDays,
+        "daily_ms" to listening.dailyMs,
     ),
     "settings" to mapOf(
         "theme_mode" to settings.themeMode,

@@ -52,16 +52,15 @@ class BatteryHandler(private val wTws: Boolean = true) : HuaweiDeviceHandler {
         // param 1: 综合电量 (至少 1 byte)
         val p1 = pkg.findParam(1)
         if (p1.isNotEmpty()) {
-            out["global"] = (p1[0].toInt() and 0xFF).toString()
+            out["global"] = batteryLevel(p1[0], zeroIsUnknown = false)
         }
 
         // param 2: 左右耳+充电盒 (至少 3 bytes)
         if (wTws) {
             val p2 = pkg.findParam(2)
-            if (p2.size >= 3) {
-                out["left"] = (p2[0].toInt() and 0xFF).toString()
-                out["right"] = (p2[1].toInt() and 0xFF).toString()
-                out["case"] = (p2[2].toInt() and 0xFF).toString()
+            listOf("left", "right", "case").zip(p2.asList()).forEach { (part, raw) ->
+                // These slots can contain zero when the earbud is unavailable.
+                out[part] = batteryLevel(raw, zeroIsUnknown = true)
             }
         }
 
@@ -73,8 +72,18 @@ class BatteryHandler(private val wTws: Boolean = true) : HuaweiDeviceHandler {
 
         LogBuffer.i("Battery", "Update: $out")
 
-        driver.putProperty("battery", null, out.entries.joinToString("\n") { (k, v) -> "$k=$v" })
+        if (out.isEmpty()) return
+        driver.putProperty(
+            "battery", null, out.entries.joinToString("\n") { (k, v) -> "$k=$v" },
+            extendGroup = true,
+        )
 
         batteryCallback?.invoke(out.mapValues { it.value.toIntOrNull() })
     }
+}
+
+internal fun batteryLevel(raw: Byte, zeroIsUnknown: Boolean): String {
+    val level = raw.toInt() and 0xff
+    val minimum = if (zeroIsUnknown) 1 else 0
+    return level.takeIf { it in minimum..100 }?.toString().orEmpty()
 }

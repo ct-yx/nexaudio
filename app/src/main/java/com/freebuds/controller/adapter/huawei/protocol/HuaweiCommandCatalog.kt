@@ -124,6 +124,13 @@ object HuaweiCommandCatalog {
         writeCommand = cmd(0x2b, 0x16),
     )
 
+    val longTapAnc = HuaweiCommandSpec(
+        key = "long_tap_anc",
+        readCommand = cmd(0x2b, 0x19),
+        readParameters = intArrayOf(1, 2),
+        writeCommand = cmd(0x2b, 0x18),
+    )
+
     val swipe = HuaweiCommandSpec(
         key = "swipe",
         readCommand = cmd(0x2b, 0x1f),
@@ -189,6 +196,7 @@ object HuaweiCommandCatalog {
         doubleTap,
         tripleTap,
         longTap,
+        longTapAnc,
         swipe,
         dualConnectEnabled,
         dualConnectEnumeration,

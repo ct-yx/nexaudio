@@ -87,6 +87,7 @@ class NativeUiController(context: Context, initialPermissions: NativePermissionS
             todayMs = runtime.snapshot.value.listening.todayMs,
             activeDays = runtime.snapshot.value.listening.activeDays,
             streakDays = runtime.snapshot.value.listening.streakDays,
+            dailyMs = runtime.snapshot.value.listening.dailyMs,
         ),
         settings = NativeSettingsSnapshot.from(settingsRepository.state.value),
         update = NativeUpdateSnapshot.from(updateRepository.state.value),
@@ -165,9 +166,9 @@ class NativeUiController(context: Context, initialPermissions: NativePermissionS
         runtime.submit(RuntimeCommand.SetDualDeviceOption(address, target, enabled))
     }
 
-    fun setGesture(target: String, value: String) {
+    suspend fun setGesture(target: String, value: String) {
         val gesture = DeviceControlApi.GestureTarget.fromApi(target)
-        runtime.submit(RuntimeCommand.SetGesture(gesture, value))
+        runtime.setGesture(RuntimeCommand.SetGesture(gesture, value))
     }
 
     fun setThemeMode(value: String) = settingsRepository.setThemeMode(ThemeMode.fromApi(value))
@@ -294,7 +295,16 @@ data class NativeDeviceSnapshot(
     val tripleTapOptions: List<String>,
     val swipeGestureOptions: List<String>,
     val longTapOptions: List<String>,
+    val longTapLeft: String?,
+    val longTapRight: String?,
+    val longTapInCall: String?,
+    val longTapInCallOptions: List<String>,
+    val noiseControlLeft: String?,
+    val noiseControlRight: String?,
+    val noiseControlOptions: List<String>,
     val inEar: Boolean?,
+    val inEarLeft: Boolean?,
+    val inEarRight: Boolean?,
     val model: String?,
     val firmwareVersion: String?,
     val voiceLanguage: String?,
@@ -332,7 +342,16 @@ data class NativeDeviceSnapshot(
             tripleTapOptions = state.gestures.tripleTapOptions,
             swipeGestureOptions = state.gestures.swipeGestureOptions,
             longTapOptions = state.gestures.longTapOptions,
+            longTapLeft = state.gestures.longTapLeft,
+            longTapRight = state.gestures.longTapRight,
+            longTapInCall = state.gestures.longTapInCall,
+            longTapInCallOptions = state.gestures.longTapInCallOptions,
+            noiseControlLeft = state.gestures.noiseControlLeft,
+            noiseControlRight = state.gestures.noiseControlRight,
+            noiseControlOptions = state.gestures.noiseControlOptions,
             inEar = state.wearing.inEar,
+            inEarLeft = state.wearing.left,
+            inEarRight = state.wearing.right,
             model = state.deviceInfo.model,
             firmwareVersion = state.deviceInfo.firmwareVersion,
             voiceLanguage = state.audio.voiceLanguage,
@@ -412,6 +431,7 @@ data class NativeListeningSnapshot(
     val todayMs: Long,
     val activeDays: Int,
     val streakDays: Int,
+    val dailyMs: Map<String, Long>,
 )
 
 data class NativeSettingsSnapshot(

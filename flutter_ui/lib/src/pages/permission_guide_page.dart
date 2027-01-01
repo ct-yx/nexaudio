@@ -34,7 +34,7 @@ class PermissionGuidePage extends StatelessWidget {
               if (permissions == null)
                 Panel(child: Text(appState.lastError == null ? '正在读取系统权限…' : '无法读取系统权限'))
               else ...[
-                SectionHeader('发现耳机'),
+                const SectionHeader('发现耳机'),
                 _PermissionCard(
                   title: permissions.discoveryPermissionName,
                   description: permissions.usesNearbyDevices
@@ -67,15 +67,23 @@ class PermissionGuidePage extends StatelessWidget {
                 Text('如果系统未弹出授权窗口，可以在系统设置中开启。', style: context.listSubtitleStyle),
               ],
               const SizedBox(height: 16),
+              if (permissions?.canScan == true)
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('完成'),
+                ),
+              if (permissions?.canScan == true) const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => appState.run(appState.bridge.openPermissionSettings()),
                 child: const Text('打开系统应用设置'),
               ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(permissions?.canScan == true ? '完成' : '稍后设置'),
-              ),
+              if (permissions?.canScan != true) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('稍后设置'),
+                ),
+              ],
             ],
           ),
         );
@@ -104,8 +112,9 @@ class _PermissionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Panel(
+      glass: primary,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Wrap(
             spacing: 8,

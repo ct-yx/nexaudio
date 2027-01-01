@@ -152,14 +152,13 @@ class DualConnectHandler(
             }
             prop == "preferred_device" -> {
                 val address = value.normalizeMacHex() ?: return
-                driver.putProperty(group, prop, address)
                 driver.sendNowait(
                     preferredCommand.writeRequestNoWait(1 to address.hexToBytes()),
                     operation = "dual_connect.preferred.write",
                 )
                 onInit(driver)
             }
-            prop.endsWith(":auto_connect") -> {
+            prop.endsWith(":auto_connect") && wAutoConnect -> {
                 val address = prop.substringBefore(":").normalizeMacHex() ?: return
                 val cmd = if (value == "true") 4 else 5
                 driver.sendNowait(

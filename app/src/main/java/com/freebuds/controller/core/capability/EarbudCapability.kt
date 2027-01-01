@@ -4,6 +4,7 @@ package com.freebuds.controller.core.capability
 enum class EarbudCapability {
     DEVICE_INFO,
     BATTERY,
+    BATTERY_COMPONENTS,
     ANC,
     ANC_LEVEL,
     ANC_DYNAMIC,

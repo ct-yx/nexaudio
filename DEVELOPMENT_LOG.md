@@ -168,3 +168,11 @@
 - 测试包在 GitHub Releases 以预发布提供，稳定版更新入口仍指向 v4.6.0。[正式测试版](https://github.com/ct-yx/nexaudio/releases/tag/v3.0.14)
 - versionCode: 114
 - versionName: 3.0.14
+
+## v3.0.15 (2027-01-01)
+
+### 开发验证
+- 修正单耳佩戴和电量状态，更新手势、双设备与设置界面，恢复听音热力图
+- versionCode: 115
+- versionName: 3.0.15
+- Android 安装包由开发分支 Actions 生成，真机回归待验收。

@@ -115,11 +115,20 @@ data class DeviceProps(
     val tripleTapInCallOptions: List<String> = emptyList(),
     val longTap: String? = null,
     val longTapOptions: List<String> = emptyList(),
+    val longTapLeft: String? = null,
+    val longTapRight: String? = null,
+    val longTapInCall: String? = null,
+    val longTapInCallOptions: List<String> = emptyList(),
+    val noiseControlLeft: String? = null,
+    val noiseControlRight: String? = null,
+    val noiseControlOptions: List<String> = emptyList(),
     val powerButton: String? = null,
     val powerButtonOptions: List<String> = emptyList(),
     val swipeGesture: String? = null,
     val swipeGestureOptions: List<String> = emptyList(),
     val inEar: Boolean? = null,
+    val inEarLeft: Boolean? = null,
+    val inEarRight: Boolean? = null,
     val deviceModel: String? = null,
     val firmwareVersion: String? = null,
     val voiceLanguage: String? = null,
@@ -865,7 +874,10 @@ class DeviceRepository : ConnectionManagerHost {
      * The old implementation launched a second job while Deferred handlers were running; both
      * jobs shared the response-id lane and a 2b6c ACK could be mistaken for the read-back result.
      */
-    private suspend fun recoverAutoLowLatencyIfEnabled() {
+    private suspend fun recoverAutoLowLatencyIfEnabled(targetSession: EarbudSession) {
+        if (EarbudCapability.LOW_LATENCY !in targetSession.capabilities ||
+            targetSession.id != HuaweiOpenFreebudsAdapter.id
+        ) return
         if (!isAutoLowLatencyEnabled()) {
             LogBuffer.i(
                 "SPP",
@@ -877,7 +889,7 @@ class DeviceRepository : ConnectionManagerHost {
         val maxAttempts = 3
         LogBuffer.i("SPP", "Auto low latency recovery start current=${stateStore.props.value.lowLatency}")
         repeat(maxAttempts) { index ->
-            if (connectionState.value !is ConnectionState.Connected) return
+            if (!connectionManager.isCurrentSession(targetSession) || !isAutoLowLatencyEnabled()) return
             syncProps()
             if (stateStore.props.value.lowLatency == true) {
                 LogBuffer.i("SPP", "Auto low latency confirmed")
@@ -1057,7 +1069,7 @@ class DeviceRepository : ConnectionManagerHost {
                 if (!connectionManager.isCurrentSession(targetSession) || targetSession.isConnected != true) return@launch
 
                 // Automatic low latency is an action, not a prerequisite for the control channel.
-                recoverAutoLowLatencyIfEnabled()
+                recoverAutoLowLatencyIfEnabled(targetSession)
                 if (!connectionManager.isCurrentSession(targetSession) || targetSession.isConnected != true) return@launch
 
                 // The low-latency write/read-back path has its own settle delay. A short handoff
@@ -1220,16 +1232,13 @@ class DeviceRepository : ConnectionManagerHost {
     // ── 属性写入（UI → 设备）──等待响应后重新同步 ─────────────────
 
     suspend fun setProperty(group: String, prop: String, value: String) {
-        val d = session ?: return
+        val d = session ?: if (group == "action") error("耳机已断开") else return
 
         // ========== v2.7.0 根因修复：源头乐观更新 ==========
         // 让 UI、Tile、Notification 全部瞬间看到预期值，彻底解决跳变问题
         when {
             group == "anc" && prop == "mode" -> {
                 stateStore.updateProps { it.copy(ancMode = value) }
-            }
-            group == "config" && prop == "low_latency" -> {
-                stateStore.updateProps { it.copy(lowLatency = value.toBooleanStrictOrNull()) }
             }
             group == "sound" && prop == "quality_preference" -> {
                 stateStore.updateProps { it.copy(soundQuality = value) }
@@ -1245,6 +1254,11 @@ class DeviceRepository : ConnectionManagerHost {
         d.setProperty(group, prop, value)
         delay(150)
         syncProps()
+        if (group == "action" && d.legacyDriverOrNull() != null) {
+            check(connectionManager.isCurrentSession(d) && d.legacyDriverOrNull()?.getProperty(group, prop) == value) {
+                "耳机未确认手势设置"
+            }
+        }
     }
 
     private fun ensureDefaultAncOptions() {

@@ -57,6 +57,11 @@ class DeviceControlApi(private val repository: DeviceRepository) {
         TRIPLE_TAP_RIGHT("triple_tap_right"),
         SWIPE("swipe_gesture"),
         LONG_TAP("long_tap"),
+        LONG_TAP_LEFT("long_tap_left"),
+        LONG_TAP_RIGHT("long_tap_right"),
+        LONG_TAP_IN_CALL("long_tap_in_call"),
+        NOISE_CONTROL_LEFT("noise_control_left"),
+        NOISE_CONTROL_RIGHT("noise_control_right"),
         ;
 
         companion object {

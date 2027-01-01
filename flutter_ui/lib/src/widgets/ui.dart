@@ -189,20 +189,19 @@ class Panel extends StatelessWidget {
         width: 0.8,
       ),
     );
+    final content = SizedBox(width: double.infinity, child: child);
     final card = Card(
       inert: onPressed == null,
       onPressed: onPressed,
       shape: shape,
       padding: const EdgeInsets.all(16),
-      child: child,
+      child: content,
     );
     if (!glass || !LiquidGlassScope.of(context)) {
       return card;
     }
 
-    // Only the page's primary/hero surface gets a shader pane. Regular cards
-    // stay cheap and opaque; the navigation dock and these few surfaces carry
-    // the material hierarchy without turning every list row into a blur pass.
+    // Blur section panels that opt in. Rows share the section's visual hierarchy.
     final panel = PressSurface(
       fill: context.colorScheme.surfaceBright.withValues(alpha: 0.62),
       shape: shape,
@@ -215,12 +214,12 @@ class Panel extends StatelessWidget {
         style: AppTextStyle.subheadline.of(context),
         child: IconTheme(
           data: IconTheme.of(context),
-          child: child,
+          child: content,
         ),
       ),
     );
     return LiquidGlass(
-      style: LiquidGlassStyle.regular(context.colorScheme),
+      style: LiquidGlassStyle.regular(context.colorScheme).copyWith(blur: 6),
       borderRadius: AppRadius.xl,
       child: panel,
     );
@@ -315,13 +314,16 @@ class ActionRow extends StatelessWidget {
     return Card(
       inert: onPressed == null,
       onPressed: onPressed,
+      shape: AppShape.all(AppCorner.xl).copyWith(
+        side: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.14), width: 0.8),
+      ),
       padding: EdgeInsets.zero,
       child: ListRow(
         leading: leading,
         title: Text(title),
         subtitle: subtitle == null ? null : Text(subtitle!),
         trailing: trailing,
-        alignment: ListRowAlignment.top,
+        alignment: ListRowAlignment.center,
         minVerticalPadding: 12,
       ),
     );
@@ -344,45 +346,63 @@ class AdaptiveSegmentedControl<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(scheme),
-        shape: AppShape.all(AppCorner.xl),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Wrap(
-          spacing: 4,
-          runSpacing: 4,
-          children: [
-            for (final (option, label) in segments)
-              PressSurface(
-                fill: option == value ? scheme.primary : const Color(0x00000000),
-                shape: AppShape.full,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                minimum: const BoxConstraints(minWidth: 64, minHeight: 44),
-                look: option == value ? PressLook.none : PressLook.ink,
-                selected: option == value,
-                ringStandsOff: option == value,
-                onPressed: () {
-                  if (option != value) onChanged(option);
-                },
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyle.subheadline
-                      .of(context, emphasized: option == value)
-                      .copyWith(
-                        color: option == value
-                            ? scheme.onPrimary
-                            : scheme.onSurfaceVariant,
-                      ),
-                ),
-              ),
-          ],
+    final labelStyle = AppTextStyle.subheadline.of(context, emphasized: true);
+    return LayoutBuilder(builder: (context, constraints) {
+      final widestLabel = segments.fold<double>(0, (width, segment) {
+        final painter = TextPainter(
+          text: TextSpan(text: segment.$2, style: labelStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final result = math.max(width, painter.width);
+        painter.dispose();
+        return result;
+      });
+      final equalWidth = (constraints.maxWidth - 8 - (segments.length - 1) * 4) /
+          segments.length;
+      final minWidth = equalWidth.isFinite && equalWidth >= math.max(64.0, widestLabel + 24)
+          ? equalWidth.floorToDouble()
+          : 64.0;
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.raisedSurfaceLevel.colorOf(scheme),
+          shape: AppShape.all(AppCorner.xl),
         ),
-      ),
-    );
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (final (option, label) in segments)
+                PressSurface(
+                  fill: option == value ? scheme.primary : const Color(0x00000000),
+                  shape: AppShape.full,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  minimum: BoxConstraints(minWidth: minWidth, minHeight: 44),
+                  look: option == value ? PressLook.none : PressLook.ink,
+                  selected: option == value,
+                  ringStandsOff: option == value,
+                  onPressed: () {
+                    if (option != value) onChanged(option);
+                  },
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyle.subheadline
+                        .of(context, emphasized: option == value)
+                        .copyWith(
+                          color: option == value
+                              ? scheme.onPrimary
+                              : scheme.onSurfaceVariant,
+                        ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 }
 

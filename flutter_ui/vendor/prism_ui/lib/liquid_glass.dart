@@ -295,6 +295,24 @@ class LiquidGlassStyle {
     );
   }
 
+  factory LiquidGlassStyle.dockLens(ColorScheme colorScheme) {
+    final dark = colorScheme.brightness == Brightness.dark;
+    return LiquidGlassStyle(
+      tint: colorScheme.surfaceContainer.withValues(alpha: 0.36),
+      blur: 10,
+      refraction: -1.6,
+      bevel: 5.5,
+      saturation: 1,
+      brightness: dark ? 1.13 : 1,
+      rim: dark ? 0.3 : 0.6,
+      rimWidth: 1.1,
+      endShade: 0.045,
+      dispersion: 1.5,
+      rimBlur: 1.5,
+      hairline: 0.42,
+    );
+  }
+
   factory LiquidGlassStyle.lensContent(ColorScheme colorScheme) {
     final dark = colorScheme.brightness == Brightness.dark;
     return LiquidGlassStyle(

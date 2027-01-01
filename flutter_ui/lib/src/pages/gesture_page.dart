@@ -4,46 +4,53 @@ import 'package:prism_ui/prism_ui.dart';
 import '../app_state.dart';
 import '../widgets/ui.dart';
 
-class GesturePage extends StatelessWidget {
+class GesturePage extends StatefulWidget {
   const GesturePage({super.key, required this.appState});
 
   final AppState appState;
 
   @override
+  State<GesturePage> createState() => _GesturePageState();
+}
+
+class _GesturePageState extends State<GesturePage> {
+  String? _pending;
+  String? _error;
+
+  Future<void> _apply(String target, String selected) async {
+    if (_pending != null) return;
+    setState(() {
+      _pending = target;
+      _error = null;
+    });
+    await widget.appState.run(widget.appState.bridge.setGesture(target, selected));
+    if (!mounted) return;
+    setState(() {
+      _pending = null;
+      if (widget.appState.lastError != null) _error = target;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final appState = widget.appState;
     return AnimatedBuilder(
       animation: appState,
       builder: (context, _) {
         final device = appState.snapshot.device;
-        final gestures = [
-          (
-            '左耳双击',
-            'double_tap_left',
-            device.doubleTapLeft,
-            device.gestureOptions,
-          ),
-          (
-            '右耳双击',
-            'double_tap_right',
-            device.doubleTapRight,
-            device.gestureOptions,
-          ),
-          (
-            '左耳三击',
-            'triple_tap_left',
-            device.tripleTapLeft,
-            device.tripleTapOptions,
-          ),
-          (
-            '右耳三击',
-            'triple_tap_right',
-            device.tripleTapRight,
-            device.tripleTapOptions,
-          ),
+        final rows = [
+          ('左耳双击', 'double_tap_left', device.doubleTapLeft, device.gestureOptions),
+          ('右耳双击', 'double_tap_right', device.doubleTapRight, device.gestureOptions),
+          ('左耳三击', 'triple_tap_left', device.tripleTapLeft, device.tripleTapOptions),
+          ('右耳三击', 'triple_tap_right', device.tripleTapRight, device.tripleTapOptions),
           ('滑动', 'swipe_gesture', device.swipeGesture, device.swipeGestureOptions),
           ('长按', 'long_tap', device.longTap, device.longTapOptions),
-        ].where((gesture) => gesture.$3 != null || gesture.$4.isNotEmpty).toList();
-
+          ('左耳长按', 'long_tap_left', device.longTapLeft, device.longTapOptions),
+          ('右耳长按', 'long_tap_right', device.longTapRight, device.longTapOptions),
+          ('通话时长按', 'long_tap_in_call', device.longTapInCall, device.longTapInCallOptions),
+          ('左耳降噪组合', 'noise_control_left', device.noiseControlLeft, device.noiseControlOptions),
+          ('右耳降噪组合', 'noise_control_right', device.noiseControlRight, device.noiseControlOptions),
+        ];
         return PrismScaffold(
           bar: PrismAppBar(
             leading: IconButton(
@@ -55,18 +62,23 @@ class GesturePage extends StatelessWidget {
           ),
           body: PageScroll(
             children: [
-              if (gestures.isEmpty)
+              if (rows.every((row) => row.$3 == null))
                 const Panel(child: Text('还没有读取到当前耳机的手势设置。')),
-              for (final (title, target, value, options) in gestures) ...[
-                SectionHeader(title),
-                _GestureOptions(
-                  value: value,
-                  options: options,
-                  onChanged: (action) => appState.run(
-                    appState.bridge.setGesture(target, action),
+              for (final (title, target, value, options) in rows)
+                if (value != null) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _GestureOptions(
+                      title: title,
+                      value: value,
+                      options: options,
+                      pending: _pending != null,
+                      error: target == _error,
+                      updating: target == _pending,
+                      onChanged: (action) => _apply(target, action),
+                    ),
                   ),
-                ),
-              ],
+                ],
             ],
           ),
         );
@@ -77,29 +89,58 @@ class GesturePage extends StatelessWidget {
 
 class _GestureOptions extends StatelessWidget {
   const _GestureOptions({
+    required this.title,
     required this.value,
     required this.options,
+    required this.pending,
+    required this.error,
+    required this.updating,
     required this.onChanged,
   });
 
-  final String? value;
+  final String title;
+  final String value;
   final List<String> options;
+  final bool pending;
+  final bool error;
+  final bool updating;
   final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final choices = [
-      for (final action in options)
-        if (_gestureLabel(action) case final String label) (action, label),
+      for (final action in options.toSet())
+        if (action != 'noise_control_off_an')
+          if (_gestureLabel(action) case final String label) (action, label),
     ];
-    return Panel(
-      child: choices.isEmpty
-          ? Text(_gestureLabel(value) ?? '动作未读取')
-          : AdaptiveSegmentedControl<String>(
-              segments: choices,
-              value: value,
-              onChanged: onChanged,
+    final current = _gestureLabel(value) ?? '耳机自定义动作';
+    final subtitle = updating
+        ? '$current · 等待耳机确认'
+        : error
+            ? '$current · 设置未确认，请重试'
+            : current;
+    if (choices.isEmpty || pending) return ActionRow(title: title, subtitle: subtitle);
+    return PopupAnchor(
+      key: ValueKey(title),
+      bare: true,
+      targetBuilder: (context, open) => ActionRow(
+        title: title,
+        subtitle: subtitle,
+        trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),
+        onPressed: open,
+      ),
+      popupBuilder: (context) => PopupMenu(
+        items: [
+          for (final (option, label) in choices)
+            PopupMenuItem(
+              label: label,
+              checked: option == value,
+              onPressed: () {
+                if (option != value) onChanged(option);
+              },
             ),
+        ],
+      ),
     );
   }
 }
@@ -120,6 +161,6 @@ String? _gestureLabel(String? value) => switch (value) {
       'noise_control_off_on_aw' => '关闭 / 降噪 / 透传',
       'noise_control_on_aw' => '降噪 / 透传',
       'noise_control_off_aw' => '关闭 / 透传',
-      'noise_control_off_an' => '其他降噪组合',
+      'noise_control_off_an' => '耳机自定义组合',
       _ => null,
     };

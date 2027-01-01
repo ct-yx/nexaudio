@@ -61,28 +61,42 @@ class InEarHandler : HuaweiDeviceHandler {
     override val commandIds = command.incomingCommandIds
     override val capabilities = listOf(HuaweiCapability.IN_EAR, HuaweiCapability.WEAR_DETECT)
 
-    override suspend fun onInit(driver: SppDriver) {
-        driver.putProperty("state", "in_ear", "false")
-    }
-
     override suspend fun onDriverPackage(driver: SppDriver, pkg: HuaweiSppPackage) {
         if (pkg.commandId.contentEquals(byteArrayOf(0x2b, 0x25))) {
-            val left = pkg.findParam(1)
-            val right = pkg.findParam(2)
-            if (left.size == 1 && right.size == 1) {
-                driver.putProperty(
-                    "state",
-                    "in_ear",
-                    (left[0].toInt() == 1 && right[0].toInt() == 1).asString(),
-                )
-            }
+            val left = pkg.findParam(1).wearingValue()
+            val right = pkg.findParam(2).wearingValue()
+            if (left == null && right == null) return
+
+            val previousLeft = driver.getProperty("state", "in_ear_left")?.toBooleanStrictOrNull()
+            val previousRight = driver.getProperty("state", "in_ear_right")?.toBooleanStrictOrNull()
+            val wearingLeft = left ?: previousLeft
+            val wearingRight = right ?: previousRight
+            val wearing = combinedWearing(wearingLeft, wearingRight)
+            driver.putProperty(
+                "state", null,
+                "in_ear=${wearing ?: ""}\nin_ear_left=${wearingLeft ?: ""}\nin_ear_right=${wearingRight ?: ""}",
+                extendGroup = true,
+            )
             return
         }
-        val value = pkg.findParam(8, 9)
-        if (value.size == 1) {
-            driver.putProperty("state", "in_ear", (value[0].toInt() == 1).asString())
-        }
+        val value = pkg.findParam(8, 9).wearingValue() ?: return
+        driver.putProperty(
+            "state", null, "in_ear=$value\nin_ear_left=\nin_ear_right=",
+            extendGroup = true,
+        )
     }
+
+    private fun ByteArray.wearingValue(): Boolean? = when (singleOrNull()?.toInt()) {
+        0 -> false
+        1 -> true
+        else -> null
+    }
+}
+
+internal fun combinedWearing(left: Boolean?, right: Boolean?): Boolean? = when {
+    left == true || right == true -> true
+    left == false && right == false -> false
+    else -> null
 }
 
 class LogsHandler : HuaweiDeviceHandler {

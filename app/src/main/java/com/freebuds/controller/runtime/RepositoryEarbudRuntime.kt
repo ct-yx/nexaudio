@@ -1,6 +1,11 @@
 package com.freebuds.controller.runtime
 
 import android.bluetooth.BluetoothAdapter
+import com.freebuds.controller.util.LogBuffer
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import com.freebuds.controller.data.ConnectionCommand
 import com.freebuds.controller.data.DeviceControlApi
 import com.freebuds.controller.data.DeviceRepository
@@ -22,6 +27,7 @@ class RepositoryEarbudRuntime(
     private val repository: DeviceRepository,
 ) : EarbudRuntime {
     private val controls = DeviceControlApi(repository)
+    private val gestureWrite = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _snapshot = MutableStateFlow(buildSnapshot())
 
@@ -56,9 +62,11 @@ class RepositoryEarbudRuntime(
         is RuntimeCommand.SetDualDeviceOption -> dispatch {
             controls.setDualDeviceOption(command.address, command.option, command.enabled)
         }
-        is RuntimeCommand.SetGesture -> dispatch {
-            controls.setGesture(command.target, command.value)
-        }
+        is RuntimeCommand.SetGesture -> dispatch { setGesture(command) }
+    }
+
+    override suspend fun setGesture(command: RuntimeCommand.SetGesture) = withContext(Dispatchers.IO) {
+        gestureWrite.withLock { controls.setGesture(command.target, command.value) }
     }
 
     override fun setForeground(value: Boolean) {
@@ -75,7 +83,15 @@ class RepositoryEarbudRuntime(
     }
 
     private fun dispatch(block: suspend () -> Unit): RuntimeCommandResult {
-        scope.launch { block() }
+        scope.launch {
+            try {
+                block()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                LogBuffer.w("Runtime", "Device command failed: ${error.message}")
+            }
+        }
         return RuntimeCommandResult.Completed
     }
 

@@ -1,13 +1,14 @@
 package com.freebuds.controller.bluetooth
 
 import com.freebuds.controller.adapter.huawei.protocol.HuaweiCommandCatalog
+import com.freebuds.controller.adapter.huawei.protocol.HuaweiCommandSpec
 import com.freebuds.controller.protocol.HuaweiCapability
 import com.freebuds.controller.protocol.HuaweiSppPackage
 
 open class AbstractTapHandler(
     override val id: String,
     private val propPrefix: String,
-    private val command: com.freebuds.controller.adapter.huawei.protocol.HuaweiCommandSpec,
+    private val command: HuaweiCommandSpec,
     private val wInCall: Boolean,
     override val capabilities: List<HuaweiCapability>,
     optionsMap: Map<Int, String>? = null,
@@ -72,7 +73,7 @@ open class AbstractTapHandler(
             command.writeRequest(type to b(reverseOption(opts, value))),
             operation = "$id.write",
         )
-        driver.putProperty(group, prop, value)
+        onInit(driver)
     }
 }
 
@@ -133,7 +134,7 @@ class SwipeGestureHandler : HuaweiDeviceHandler {
             command.writeRequest(1 to b(v), 2 to b(v)),
             operation = "gesture_swipe.write",
         )
-        driver.putProperty(group, prop, value)
+        onInit(driver)
     }
 }
 
@@ -147,7 +148,6 @@ class LongTapHandler(
     override val properties = listOf("action" to "long_tap")
     override val capabilities = buildList {
         add(HuaweiCapability.ACTION_LONG_TAP)
-        add(HuaweiCapability.ACTION_LONG_TAP_SPLIT)
         if (extraOptions) add(HuaweiCapability.ACTION_LONG_TAP_EXTRA)
     }
     private val opts = buildMap {
@@ -175,17 +175,96 @@ class LongTapHandler(
         val value = pkg.findParam(1)
         if (value.size == 1) {
             driver.putProperty("action", "long_tap", opts[value.signedByte()] ?: value.signedByte().toString())
-            driver.putProperty("action", "long_tap_options", options(opts))
+            driver.putProperty("action", "long_tap_options", options(opts.filterKeys { it != 9 }))
         }
     }
 
     override suspend fun setProperty(driver: SppDriver, group: String, prop: String, value: String) {
         val v = reverseOption(opts, value)
-        val resp = driver.sendPackage(
-            command.writeRequest(1 to b(v), 2 to b(v)),
-            operation = "gesture_long.write",
+        require(v != 9)
+        driver.sendPackage(command.writeRequest(1 to b(v), 2 to b(v)), operation = "gesture_long.write")
+        onInit(driver)
+    }
+}
+
+class SplitLongTapHandler(
+    left: Boolean,
+    right: Boolean,
+    inCall: Boolean,
+    anc: Boolean,
+    extraOptions: Boolean,
+) : HuaweiDeviceHandler {
+    private data class Setting(
+        val property: String,
+        val parameter: Int,
+        val command: HuaweiCommandSpec,
+        val optionsProperty: String,
+        val choices: Map<Int, String>,
+    )
+
+    private val action = HuaweiCommandCatalog.longTap
+    private val noise = HuaweiCommandCatalog.longTapAnc
+    private val actions = buildMap {
+        put(-1, "tap_action_off")
+        if (anc) put(10, "tap_action_switch_anc")
+        if (extraOptions) {
+            put(0, "tap_action_assistant")
+            put(18, "tap_action_vol_up")
+            put(19, "tap_action_vol_down")
+        }
+    }
+    private val combinations = mapOf(
+        1 to "noise_control_off_on",
+        2 to "noise_control_off_on_aw",
+        3 to "noise_control_on_aw",
+        4 to "noise_control_off_aw",
+    )
+    private val settings = buildList {
+        if (left) add(Setting("long_tap_left", 1, action, "long_tap_options", actions))
+        if (right) add(Setting("long_tap_right", 2, action, "long_tap_options", actions))
+        if (inCall) add(Setting("long_tap_in_call", 4, action, "long_tap_in_call_options",
+            mapOf(-1 to "tap_action_off", 0 to "tap_action_answer")))
+        if (anc && left) add(Setting("noise_control_left", 1, noise, "noise_control_options", combinations))
+        if (anc && right) add(Setting("noise_control_right", 2, noise, "noise_control_options", combinations))
+    }
+    private val commands = settings.map(Setting::command).distinct()
+    override val id = "gesture_long"
+    override val commandIds = commands.map { it.readCommand }
+    override val ignoreCommandIds = commands.mapNotNull { it.writeCommand }
+    override val properties = settings.map { "action" to it.property }
+    override val capabilities = listOf(HuaweiCapability.ACTION_LONG_TAP_SPLIT)
+
+    override suspend fun onInit(driver: SppDriver) {
+        for (command in commands) read(driver, command)
+    }
+
+    private suspend fun read(driver: SppDriver, command: HuaweiCommandSpec) {
+        driver.sendPackage(command.readRequest(), operation = "${command.key}.read")
+            ?.let { onDriverPackage(driver, it) }
+    }
+
+    override suspend fun onDriverPackage(driver: SppDriver, pkg: HuaweiSppPackage) {
+        val updates = linkedMapOf<String, String>()
+        for (setting in settings) {
+            if (!pkg.commandId.contentEquals(setting.command.readCommand)) continue
+            val code = pkg.findParam(setting.parameter).singleOrNull()?.toInt() ?: continue
+            updates[setting.property] = setting.choices[code] ?: code.toString()
+            updates[setting.optionsProperty] = options(setting.choices)
+        }
+        if (updates.isNotEmpty()) {
+            driver.putProperty("action", null, updates.entries.joinToString("\n") { (key, value) -> "$key=$value" },
+                extendGroup = true)
+        }
+    }
+
+    override suspend fun setProperty(driver: SppDriver, group: String, prop: String, value: String) {
+        val setting = settings.first { it.property == prop }
+        val code = setting.choices.entries.first { it.value == value }.key
+        driver.sendPackage(
+            setting.command.writeRequest(setting.parameter to b(code)),
+            operation = "${setting.command.key}.write",
         )
-        if ((resp?.findParam(2)?.firstOrNull()?.toInt() ?: -1) == 0) driver.putProperty(group, prop, value)
+        read(driver, setting.command)
     }
 }
 

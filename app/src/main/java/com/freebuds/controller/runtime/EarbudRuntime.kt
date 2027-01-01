@@ -59,6 +59,8 @@ interface EarbudRuntime {
 
     fun submit(command: RuntimeCommand): RuntimeCommandResult
 
+    suspend fun setGesture(command: RuntimeCommand.SetGesture)
+
     fun setForeground(value: Boolean)
 }
 

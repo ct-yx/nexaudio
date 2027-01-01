@@ -139,6 +139,15 @@ class DeviceSnapshot {
     this.swipeGestureOptions = const <String>[],
     this.longTapOptions = const <String>[],
     this.inEar,
+    this.longTapLeft,
+    this.longTapRight,
+    this.longTapInCall,
+    this.longTapInCallOptions = const <String>[],
+    this.noiseControlLeft,
+    this.noiseControlRight,
+    this.noiseControlOptions = const <String>[],
+    this.inEarLeft,
+    this.inEarRight,
     this.model,
     this.firmwareVersion,
     this.voiceLanguage,
@@ -176,6 +185,15 @@ class DeviceSnapshot {
   final List<String> swipeGestureOptions;
   final List<String> longTapOptions;
   final bool? inEar;
+  final String? longTapLeft;
+  final String? longTapRight;
+  final String? longTapInCall;
+  final List<String> longTapInCallOptions;
+  final String? noiseControlLeft;
+  final String? noiseControlRight;
+  final List<String> noiseControlOptions;
+  final bool? inEarLeft;
+  final bool? inEarRight;
   final String? model;
   final String? firmwareVersion;
   final String? voiceLanguage;
@@ -222,6 +240,15 @@ class DeviceSnapshot {
       swipeGestureOptions: stringList(map['swipe_gesture_options']),
       longTapOptions: stringList(map['long_tap_options']),
       inEar: nullableBool(map['in_ear']),
+      longTapLeft: map['long_tap_left'] as String?,
+      longTapRight: map['long_tap_right'] as String?,
+      longTapInCall: map['long_tap_in_call'] as String?,
+      longTapInCallOptions: stringList(map['long_tap_in_call_options']),
+      noiseControlLeft: map['noise_control_left'] as String?,
+      noiseControlRight: map['noise_control_right'] as String?,
+      noiseControlOptions: stringList(map['noise_control_options']),
+      inEarLeft: nullableBool(map['in_ear_left']),
+      inEarRight: nullableBool(map['in_ear_right']),
       model: map['model'] as String?,
       firmwareVersion: map['firmware_version'] as String?,
       voiceLanguage: map['voice_language'] as String?,
@@ -295,12 +322,14 @@ class ListeningSnapshot {
     this.todayMs = 0,
     this.activeDays = 0,
     this.streakDays = 0,
+    this.dailyMs = const <String, int>{},
   });
 
   final int totalMs;
   final int todayMs;
   final int activeDays;
   final int streakDays;
+  final Map<String, int> dailyMs;
 
   factory ListeningSnapshot.fromMap(Object? value) {
     final map = asMap(value);
@@ -309,6 +338,11 @@ class ListeningSnapshot {
       todayMs: nullableInt(map['today_ms']) ?? 0,
       activeDays: nullableInt(map['active_days']) ?? 0,
       streakDays: nullableInt(map['streak_days']) ?? 0,
+      dailyMs: {
+        for (final entry in asMap(map['daily_ms']).entries)
+          if (nullableInt(entry.value) case final int duration)
+            entry.key: duration,
+      },
     );
   }
 }

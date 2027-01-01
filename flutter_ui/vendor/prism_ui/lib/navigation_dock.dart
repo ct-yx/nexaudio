@@ -1470,7 +1470,7 @@ class _Lens extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: glass
-              ? platter.withValues(alpha: platter.a * (1 - lifted))
+              ? platter.withValues(alpha: platter.a * (1 - 0.64 * lifted))
               : Color.alphaBlend(
                   colorScheme.onSurface.withValues(alpha: 0.08 * lifted),
                   SurfaceLevel.floatingOf(
@@ -1484,8 +1484,7 @@ class _Lens extends StatelessWidget {
   }
 }
 
-/// The clear lens a lifted selection becomes on glass. The destinations stand
-/// on it, as iOS draws them over its lens, so it bends only the bar.
+/// The frosted lens keeps content beneath the dock from resolving into controls.
 class _GlassLens extends StatelessWidget {
   const _GlassLens({required this.rect, required this.lift});
 
@@ -1506,7 +1505,7 @@ class _GlassLens extends StatelessWidget {
       height: rect.height,
       child: IgnorePointer(
         child: LiquidGlass(
-          style: LiquidGlassStyle.lens(colorScheme).scale(lift),
+          style: LiquidGlassStyle.dockLens(colorScheme).scale(lift).copyWith(blur: 10),
           shadows: _lensShadows(colorScheme, lift),
         ),
       ),

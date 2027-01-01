@@ -58,6 +58,13 @@ data class EarbudGestureState(
     val tripleTapInCallOptions: List<String> = emptyList(),
     val longTap: String? = null,
     val longTapOptions: List<String> = emptyList(),
+    val longTapLeft: String? = null,
+    val longTapRight: String? = null,
+    val longTapInCall: String? = null,
+    val longTapInCallOptions: List<String> = emptyList(),
+    val noiseControlLeft: String? = null,
+    val noiseControlRight: String? = null,
+    val noiseControlOptions: List<String> = emptyList(),
     val powerButton: String? = null,
     val powerButtonOptions: List<String> = emptyList(),
     val swipeGesture: String? = null,
@@ -66,6 +73,8 @@ data class EarbudGestureState(
 
 data class EarbudWearingState(
     val inEar: Boolean? = null,
+    val left: Boolean? = null,
+    val right: Boolean? = null,
 )
 
 data class EarbudDeviceInfo(

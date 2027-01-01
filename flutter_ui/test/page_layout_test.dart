@@ -83,15 +83,30 @@ void main() {
           'gesture_options': ['tap_action_next'],
           'swipe_gesture': 'tap_action_off',
           'swipe_gesture_options': ['tap_action_off', 'tap_action_change_volume'],
+          'long_tap_left': 'tap_action_switch_anc',
+          'long_tap_options': ['tap_action_off', 'tap_action_switch_anc'],
+          'noise_control_left': 'noise_control_off_on',
+          'noise_control_options': ['noise_control_off_on', 'noise_control_off_aw'],
         },
       });
     await _pumpPage(tester, GesturePage(appState: state));
 
     expect(find.text('长按'), findsNothing);
-    expect(find.text('下一曲'), findsNWidgets(2));
+    expect(find.text('右耳长按'), findsNothing);
+    expect(find.text('下一曲'), findsNothing);
+    await tester.tap(find.text('滑动'));
+    await tester.pumpAndSettle();
+    expect(find.text('切换降噪模式'), findsOneWidget);
     await tester.tap(find.text('调节音量'));
     await tester.pumpAndSettle();
-    expect(bridge.calls, ['gesture:swipe_gesture:tap_action_change_volume']);
+    await tester.tap(find.text('左耳降噪组合'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('关闭 / 透传'));
+    await tester.pumpAndSettle();
+    expect(bridge.calls, [
+      'gesture:swipe_gesture:tap_action_change_volume',
+      'gesture:noise_control_left:noise_control_off_aw',
+    ]);
     expect(tester.takeException(), isNull);
   });
 }

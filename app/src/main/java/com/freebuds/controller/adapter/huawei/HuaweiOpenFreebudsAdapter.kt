@@ -45,7 +45,12 @@ object HuaweiOpenFreebudsAdapter : EarbudAdapter, RfcommTransportConfigProvider 
 
     override fun capabilities(deviceName: String): Set<EarbudCapability> =
         detectModel(deviceName)?.let { model ->
-            modelCapabilities[model].orEmpty().mapNotNull { it.toGenericCapability() }.toSet()
+            buildSet {
+                addAll(modelCapabilities[model].orEmpty().mapNotNull { it.toGenericCapability() })
+                if (EarbudCapability.BATTERY in this && model.hasTwsBattery) {
+                    add(EarbudCapability.BATTERY_COMPONENTS)
+                }
+            }
         }.orEmpty()
 
     override fun registerHandlers(driver: SppDriver, deviceName: String, callbacks: EarbudAdapterCallbacks) {
@@ -88,7 +93,18 @@ object HuaweiOpenFreebudsAdapter : EarbudAdapter, RfcommTransportConfigProvider 
                 )
             )
         }
-        if (has(HuaweiCapability.ACTION_LONG_TAP) || has(HuaweiCapability.ACTION_LONG_TAP_SPLIT)) {
+        if (has(HuaweiCapability.ACTION_LONG_TAP_SPLIT)) {
+            val inCallOnly = model == HuaweiModel.BUDS_SE_2
+            driver.registerHandler(
+                SplitLongTapHandler(
+                    left = !inCallOnly,
+                    right = !inCallOnly && has(HuaweiCapability.ACTION_LONG_TAP_RIGHT),
+                    inCall = has(HuaweiCapability.ACTION_LONG_TAP_IN_CALL),
+                    anc = has(HuaweiCapability.ANC),
+                    extraOptions = has(HuaweiCapability.ACTION_LONG_TAP_EXTRA),
+                )
+            )
+        } else if (has(HuaweiCapability.ACTION_LONG_TAP)) {
             driver.registerHandler(
                 LongTapHandler(
                     extraOptions = has(HuaweiCapability.ACTION_LONG_TAP_EXTRA),

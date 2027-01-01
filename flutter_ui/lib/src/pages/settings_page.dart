@@ -3,6 +3,7 @@ import 'package:prism_ui/prism_ui.dart';
 
 import '../app_state.dart';
 import '../widgets/ui.dart';
+import 'compatibility_page.dart';
 import 'legal_page.dart';
 import 'permission_guide_page.dart';
 
@@ -19,6 +20,7 @@ class SettingsPage extends StatelessWidget {
       children: [
         const SectionHeader('外观'),
         Panel(
+          glass: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -52,7 +54,16 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
         ),
-        const SectionHeader('连接偏好'),
+        const SectionHeader('耳机与连接'),
+        ActionRow(
+          title: '耳机兼容性',
+          subtitle: '查看已登记机型和实测进度',
+          trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),
+          onPressed: () => Navigator.of(context).push<void>(
+            CardPageRoute<void>(builder: (_) => const CompatibilityPage()),
+          ),
+        ),
+        const SizedBox(height: 8),
         ActionRow(
           title: '权限设置',
           subtitle: '查看扫描、连接和通知权限',
@@ -62,7 +73,7 @@ class SettingsPage extends StatelessWidget {
         const SizedBox(height: 8),
         ActionRow(
           title: '自动低延迟',
-          subtitle: '连接已保存设备后自动开启；关闭后不会主动修改耳机当前状态',
+          subtitle: '连接支持低延迟的华为耳机后自动开启。手动开关在控制页。',
           trailing: Switch(
             value: settings.autoLowLatency,
             onChanged: (value) => appState.run(
