@@ -123,7 +123,7 @@ class _GestureOptions extends StatelessWidget {
     return PopupAnchor(
       key: ValueKey(title),
       bare: true,
-      targetBuilder: (context, open) => ActionRow(
+      targetBuilder: (open) => ActionRow(
         title: title,
         subtitle: subtitle,
         trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),

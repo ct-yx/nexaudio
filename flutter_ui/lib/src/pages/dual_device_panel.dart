@@ -208,7 +208,7 @@ class _DualDevicePanelState extends State<DualDevicePanel> {
     return PopupAnchor(
       key: ValueKey(row.address),
       bare: true,
-      targetBuilder: (context, open) => chip(open),
+      targetBuilder: (open) => chip(open),
       popupBuilder: (context) => PopupMenu(items: [
         PopupMenuItem(
           label: active ? '断开连接' : '连接设备',
