@@ -85,7 +85,7 @@ class NativeBridge {
         'address': address,
         'option': option,
         'enabled': enabled,
-        if (attemptId != null) 'attempt_id': attemptId,
+        'attempt_id': ?attemptId,
       });
 
   Future<void> setGesture(String target, String value) =>

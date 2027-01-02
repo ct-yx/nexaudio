@@ -101,7 +101,7 @@ class _AppShellState extends State<AppShell> {
               children: [
                 if (previous.isNotEmpty)
                   ExcludeSemantics(child: IgnorePointer(child: previous.last)),
-                if (current != null) current,
+                ?current,
               ],
             ),
             transitionBuilder: (child, animation) {

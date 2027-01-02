@@ -80,7 +80,7 @@ class _Wallpaper extends InheritedWidget {
 }
 
 class CardMaterial extends InheritedWidget {
-  const CardMaterial({required this.hasWallpaper, required super.child});
+  const CardMaterial({super.key, required this.hasWallpaper, required super.child});
 
   final bool hasWallpaper;
 

@@ -540,7 +540,9 @@ class AppState extends ChangeNotifier {
     final active = rows.where(_dualConnected).toList();
     if (attempt == null || phone == null ||
         active.length > 2 || !active.any((row) => row.address == phone) ||
-        !rows.any((row) => row.address == address && !_dualConnected(row))) return;
+        !rows.any((row) => row.address == address && !_dualConnected(row))) {
+      return;
+    }
 
     final other = active.where((row) => row.address != phone).firstOrNull;
     dualPendingAddress = address;
