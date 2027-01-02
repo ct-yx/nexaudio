@@ -55,8 +55,10 @@ class DevicePage extends StatelessWidget {
           glass: true,
           child: DeviceHeading(
             title: connection.deviceName ?? device.model ?? '当前耳机',
-            status: connection.label,
+            status: connection.isReady ? '已连接' : connection.label,
+            detail: connection.isReady && connection.stage == 'degraded' ? connection.label : null,
             connected: connection.isReady,
+            connecting: connection.isConnecting,
           ),
         ),
         if (device.supports('BATTERY') ||

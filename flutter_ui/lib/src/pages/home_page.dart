@@ -45,8 +45,9 @@ class HomePage extends StatelessWidget {
                         : connection.systemLink == 'connected'
                             ? '系统蓝牙已连接'
                             : '等待系统蓝牙连接',
-                status: needsPermission ? '等待授权' : connection.label,
-                connected: connection.isReady,
+                status: needsPermission ? '等待授权' : connection.isReady ? '已连接' : connection.label,
+                connected: !needsPermission && connection.isReady,
+                connecting: !needsPermission && connection.isConnecting,
               ),
               if (connection.isFailed && connection.reason != null) ...[
                 const SizedBox(height: 12),

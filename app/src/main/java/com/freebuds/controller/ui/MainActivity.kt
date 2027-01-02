@@ -1,7 +1,9 @@
 package com.freebuds.controller.ui
 
+import android.app.Activity
 import android.content.Intent
 import com.freebuds.controller.nativeui.AndroidPermissions
+import com.freebuds.controller.nativeui.AndroidWallpaper
 import com.freebuds.controller.nativeui.NativeUiBridge
 import com.freebuds.controller.service.BluetoothService
 import io.flutter.embedding.android.FlutterActivity
@@ -32,6 +34,14 @@ class MainActivity : FlutterActivity() {
         nativeUiBridge?.close()
         nativeUiBridge = null
         super.onDestroy()
+    }
+
+    @Deprecated("Platform document-picker callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == AndroidWallpaper.REQUEST_CODE && resultCode == Activity.RESULT_OK) {
+            nativeUiBridge?.acceptWallpaper(data)
+        }
     }
 
     override fun onRequestPermissionsResult(

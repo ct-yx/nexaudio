@@ -28,6 +28,7 @@ class ConnectionSnapshot {
     this.pendingHandlers = const <String>[],
     this.failedHandlers = const <String>[],
     this.reason,
+    this.initialSyncFinished = false,
   });
 
   final String systemLink;
@@ -40,15 +41,20 @@ class ConnectionSnapshot {
   final List<String> failedHandlers;
   final String? reason;
 
-  bool get isReady => stage == 'ready' || stage == 'degraded';
-  bool get isBusy => stage.contains('connecting') ||
-      stage == 'settling' ||
-      stage.contains('initializing') ||
-      stage == 'disconnecting';
+  final bool initialSyncFinished;
+
+  bool get isReady => stage == 'ready' || (stage == 'degraded' && initialSyncFinished);
+  bool get isConnecting => !initialSyncFinished &&
+      stage != 'idle' && stage != 'failed' && stage != 'ready' &&
+      stage != 'disconnecting';
+  bool get isBusy => isConnecting || stage == 'disconnecting';
   bool get isFailed => stage == 'failed';
 
   String get label {
+    if (isConnecting) return '连接中';
     switch (stage) {
+      case 'disconnecting':
+        return '正在断开';
       case 'ready':
         return '已连接';
       case 'degraded':
@@ -74,6 +80,7 @@ class ConnectionSnapshot {
       pendingHandlers: stringList(map['pending_handlers']),
       failedHandlers: stringList(map['failed_handlers']),
       reason: map['reason'] as String?,
+      initialSyncFinished: nullableBool(map['initial_sync_finished']) ?? false,
     );
   }
 }
@@ -467,6 +474,8 @@ class NativeSnapshot {
     required this.settings,
     required this.update,
     this.permissions,
+    this.localBluetoothName,
+    this.controlPhoneAddress,
   });
 
   final ConnectionSnapshot connection;
@@ -478,6 +487,8 @@ class NativeSnapshot {
   final SettingsSnapshot settings;
   final UpdateSnapshot update;
   final PermissionSnapshot? permissions;
+  final String? localBluetoothName;
+  final String? controlPhoneAddress;
 
   factory NativeSnapshot.fromMap(Object? value) {
     final map = asMap(value);
@@ -500,6 +511,8 @@ class NativeSnapshot {
       settings: SettingsSnapshot.fromMap(map['settings']),
       update: UpdateSnapshot.fromMap(map['update']),
       permissions: PermissionSnapshot.fromMap(map['permissions']),
+      localBluetoothName: map['local_bluetooth_name'] as String?,
+      controlPhoneAddress: map['control_phone_address'] as String?,
     );
   }
 
@@ -513,6 +526,75 @@ class AppState extends ChangeNotifier {
   NativeSnapshot snapshot = NativeSnapshot.empty();
   Object? lastError;
   StreamSubscription<NativeSnapshot>? _subscription;
+
+  String? dualPendingAddress;
+  String? dualMessage;
+
+  bool _dualConnected(DualDeviceSnapshot row) => row.connected || row.playing;
+
+  Future<void> replaceSecondaryDevice(String address) async {
+    if (dualPendingAddress != null) return;
+    final attempt = snapshot.connection.attemptId;
+    final phone = snapshot.controlPhoneAddress;
+    final rows = snapshot.device.dualConnectDevices;
+    final active = rows.where(_dualConnected).toList();
+    if (attempt == null || phone == null ||
+        active.length > 2 || !active.any((row) => row.address == phone) ||
+        !rows.any((row) => row.address == address && !_dualConnected(row))) return;
+
+    final other = active.where((row) => row.address != phone).firstOrNull;
+    dualPendingAddress = address;
+    dualMessage = null;
+    notifyListeners();
+    var disconnectedOther = false;
+    try {
+      if (other != null) {
+        disconnectedOther = await _confirmDualLink(other.address, false, attempt);
+        if (!disconnectedOther) throw StateError('Dual-device disconnect unconfirmed');
+      }
+      if (!await _confirmDualLink(address, true, attempt)) {
+        throw StateError('Dual-device connect unconfirmed');
+      }
+    } catch (_) {
+      var restored = false;
+      if (disconnectedOther && other != null &&
+          snapshot.connection.attemptId == attempt && snapshot.controlPhoneAddress == phone) {
+        try {
+          restored = await _confirmDualLink(other.address, true, attempt);
+        } catch (_) {
+          // The displayed slots continue to follow the earbud's latest readback.
+        }
+      }
+      dualMessage = restored ? '切换未完成，已恢复原设备。' : '切换未确认，请查看当前连接。';
+    } finally {
+      dualPendingAddress = null;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> _confirmDualLink(String address, bool connected, String attempt) async {
+    if (snapshot.connection.attemptId != attempt) return false;
+    final readback = Completer<bool>();
+    void confirm() {
+      if (readback.isCompleted) return;
+      if (snapshot.connection.attemptId != attempt) {
+        readback.complete(false);
+      } else if (snapshot.device.dualConnectDevices.any(
+        (row) => row.address == address && _dualConnected(row) == connected,
+      )) {
+        readback.complete(true);
+      }
+    }
+
+    addListener(confirm);
+    try {
+      await bridge.setDualDeviceOption(address, 'connected', connected, attemptId: attempt);
+      confirm();
+      return await readback.future.timeout(const Duration(seconds: 5), onTimeout: () => false);
+    } finally {
+      removeListener(confirm);
+    }
+  }
 
   Future<void> initialize() async {
     _subscription = bridge.snapshots.listen(

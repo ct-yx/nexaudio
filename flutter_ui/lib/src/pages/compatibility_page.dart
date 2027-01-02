@@ -39,7 +39,8 @@ class CompatibilityPage extends StatelessWidget {
   const CompatibilityPage({super.key});
 
   @override
-  Widget build(BuildContext context) => PrismScaffold(
+  Widget build(BuildContext context) => NexAudioScaffold(
+      wallpaperPage: 'settings',
     bar: PrismAppBar(
       leading: IconButton(
         tooltip: '返回',

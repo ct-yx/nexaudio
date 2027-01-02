@@ -59,6 +59,15 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   var selectedIndex = 0;
+  var _direction = 1.0;
+
+  void _select(int index) {
+    if (index == selectedIndex) return;
+    setState(() {
+      _direction = index > selectedIndex ? 1 : -1;
+      selectedIndex = index;
+    });
+  }
 
   void openScan() {
     Navigator.of(context).push(
@@ -76,24 +85,49 @@ class _AppShellState extends State<AppShell> {
         // PageScroll leaves room for the system bar separately.
         final dockInset = NavigationDock.insetOf(context) -
             MediaQuery.paddingOf(context).bottom;
-        return PrismScaffold(
+        return NexAudioScaffold(
+          wallpaperPage: selectedIndex == 0 ? 'home' : selectedIndex == 3 ? 'settings' : null,
           bar: PrismAppBar(title: Text(_destinations[selectedIndex].label)),
           // Only the visible page listens to runtime updates. The previous
           // IndexedStack rebuilt every page on every battery/log event, which
           // made the new UI feel heavier than the native connection layer.
-          body: KeyedSubtree(
-            key: PageStorageKey<int>(selectedIndex),
-            child: switch (selectedIndex) {
-              0 => HomePage(
-                  appState: widget.appState,
-                  onOpenScan: openScan,
-                  onOpenDevice: () => setState(() => selectedIndex = 1),
-                  onOpenPermissions: () => PermissionGuidePage.open(context, widget.appState),
+          body: AnimatedSwitcher(
+            duration: context.disableAnimations
+                ? const Duration(milliseconds: 100)
+                : const Duration(milliseconds: 240),
+            reverseDuration: const Duration(milliseconds: 105),
+            layoutBuilder: (current, previous) => Stack(
+              fit: StackFit.expand,
+              children: [
+                if (previous.isNotEmpty)
+                  ExcludeSemantics(child: IgnorePointer(child: previous.last)),
+                if (current != null) current,
+              ],
+            ),
+            transitionBuilder: (child, animation) {
+              return FadeTransition(
+                opacity: animation.drive(CurveTween(curve: Curves.easeOutCubic)),
+                child: TabCardMotion(
+                  progress: animation,
+                  direction: _direction,
+                  child: child,
                 ),
-              1 => DevicePage(appState: widget.appState, onOpenScan: openScan),
-              2 => ListeningPage(appState: widget.appState),
-              _ => SettingsPage(appState: widget.appState),
+              );
             },
+            child: KeyedSubtree(
+              key: PageStorageKey<int>(selectedIndex),
+              child: switch (selectedIndex) {
+                0 => HomePage(
+                    appState: widget.appState,
+                    onOpenScan: openScan,
+                    onOpenDevice: () => _select(1),
+                    onOpenPermissions: () => PermissionGuidePage.open(context, widget.appState),
+                  ),
+                1 => DevicePage(appState: widget.appState, onOpenScan: openScan),
+                2 => ListeningPage(appState: widget.appState),
+                _ => SettingsPage(appState: widget.appState),
+              },
+            ),
           ),
           footInset: dockInset,
           foot: SafeArea(
@@ -101,7 +135,7 @@ class _AppShellState extends State<AppShell> {
             bottom: false,
             child: NavigationDock(
               selectedIndex: selectedIndex,
-              onSelected: (index) => setState(() => selectedIndex = index),
+              onSelected: _select,
               destinations: _destinations,
             ),
           ),

@@ -94,6 +94,7 @@ class EarbudStateStore(
         pendingHandlers: Set<String>,
         failedHandlers: Set<String>,
         reason: String? = null,
+        finishInitialSync: Boolean = false,
     ) {
         updateSnapshot { currentSnapshot ->
             val current = currentSnapshot.controlChannel
@@ -103,16 +104,19 @@ class EarbudStateStore(
                 address = address,
                 trigger = attempt?.trigger ?: current.trigger,
             )
+            val initialSyncFinished = prepared.initialSyncFinished || finishInitialSync
             val channel = if (attempt == null) {
                 prepared.copy(
                     stage = stage,
                     pendingHandlers = pendingHandlers,
                     failedHandlers = failedHandlers,
                     reason = reason,
+                    initialSyncFinished = initialSyncFinished,
                 )
             } else {
                 reducer.stage(
                     state = prepared,
+                    initialSyncFinished = initialSyncFinished,
                     attemptId = attempt.attemptId,
                     stage = stage,
                     pendingHandlers = pendingHandlers,

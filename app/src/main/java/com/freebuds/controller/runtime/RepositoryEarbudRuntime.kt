@@ -60,7 +60,7 @@ class RepositoryEarbudRuntime(
         is RuntimeCommand.SetPreferredDevice ->
             dispatch { controls.setPreferredDevice(command.address) }
         is RuntimeCommand.SetDualDeviceOption -> dispatch {
-            controls.setDualDeviceOption(command.address, command.option, command.enabled)
+            controls.setDualDeviceOption(command.address, command.option, command.enabled, command.attemptId)
         }
         is RuntimeCommand.SetGesture -> dispatch { setGesture(command) }
     }

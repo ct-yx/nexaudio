@@ -54,6 +54,34 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 8),
+        ActionRow(
+          title: '应用背景',
+          subtitle: settings.wallpaperUri == null ? '选择本机图片' : '已设置图片',
+          onPressed: () => appState.run(appState.bridge.chooseWallpaper()),
+          trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),
+        ),
+        if (settings.wallpaperUri != null) ...[
+          const SizedBox(height: 8),
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('图片显示范围'),
+                const SizedBox(height: 8),
+                AdaptiveSegmentedControl<String>(
+                  segments: const [('all', '全部'), ('home', '设备'), ('settings', '设置')],
+                  value: settings.wallpaperScope,
+                  onChanged: (value) => appState.run(appState.bridge.setWallpaperScope(value)),
+                ),
+                TextButton(
+                  onPressed: () => appState.run(appState.bridge.setWallpaperUri(null)),
+                  child: const Text('移除背景图片'),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SectionHeader('耳机与连接'),
         ActionRow(
           title: '耳机兼容性',
@@ -255,7 +283,8 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return PrismScaffold(
+    return NexAudioScaffold(
+      wallpaperPage: 'settings',
       bar: PrismAppBar(
         leading: IconButton(
           tooltip: '返回',

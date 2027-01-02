@@ -31,6 +31,7 @@ class ControlChannelStateReducer {
         pendingHandlers: Set<String> = state.pendingHandlers,
         failedHandlers: Set<String> = state.failedHandlers,
         reason: String? = null,
+        initialSyncFinished: Boolean = state.initialSyncFinished,
     ): ControlChannelState {
         if (state.attemptId != attemptId) return state
         return state.copy(
@@ -39,6 +40,7 @@ class ControlChannelStateReducer {
             pendingHandlers = pendingHandlers,
             failedHandlers = failedHandlers,
             reason = reason,
+            initialSyncFinished = initialSyncFinished,
         )
     }
 

@@ -32,4 +32,5 @@ data class ControlChannelState(
     val pendingHandlers: Set<String> = emptySet(),
     val failedHandlers: Set<String> = emptySet(),
     val reason: String? = null,
+    val initialSyncFinished: Boolean = false,
 )

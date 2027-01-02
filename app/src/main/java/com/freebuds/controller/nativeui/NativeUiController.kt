@@ -1,5 +1,6 @@
 package com.freebuds.controller.nativeui
 
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
 import com.freebuds.controller.NexAudioApplication
@@ -50,6 +51,7 @@ class NativeUiController(context: Context, initialPermissions: NativePermissionS
 
     private val _scan = MutableStateFlow(NativeScanSnapshot())
     private val permissions = MutableStateFlow(initialPermissions)
+    private var localBluetoothName = readLocalBluetoothName(initialPermissions)
     private val _state = MutableStateFlow(buildSnapshot())
     val state: StateFlow<NativeUiSnapshot> = _state.asStateFlow()
 
@@ -92,6 +94,8 @@ class NativeUiController(context: Context, initialPermissions: NativePermissionS
         settings = NativeSettingsSnapshot.from(settingsRepository.state.value),
         update = NativeUpdateSnapshot.from(updateRepository.state.value),
         permissions = permissions.value,
+        localBluetoothName = localBluetoothName,
+        controlPhoneAddress = settingsRepository.controlPhoneFor(runtime.snapshot.value.connection.address),
     )
 
     fun connect(address: String): String? {
@@ -110,7 +114,13 @@ class NativeUiController(context: Context, initialPermissions: NativePermissionS
         runtime.submit(RuntimeCommand.RefreshSavedDevices)
     }
 
+    private fun readLocalBluetoothName(snapshot: NativePermissionSnapshot): String? =
+        if (!snapshot.canConnect) null else runCatching {
+            appContext.getSystemService(BluetoothManager::class.java)?.adapter?.name
+        }.getOrNull()
+
     fun setPermissions(snapshot: NativePermissionSnapshot) {
+        localBluetoothName = readLocalBluetoothName(snapshot)
         permissions.value = snapshot
     }
 
@@ -161,9 +171,34 @@ class NativeUiController(context: Context, initialPermissions: NativePermissionS
     fun setPreferredDevice(address: String) =
         runtime.submit(RuntimeCommand.SetPreferredDevice(address))
 
-    fun setDualDeviceOption(address: String, option: String, enabled: Boolean) {
+    fun markControlPhone(address: String, attemptId: String) {
+        val current = runtime.snapshot.value
+        val earbud = requireNotNull(current.connection.address)
+        require(current.connection.attemptId == attemptId && current.device.dualConnect.devices.any {
+            it.address == address && (it.connected || it.playing)
+        }) { "请选择当前已连接的本机" }
+        settingsRepository.setControlPhoneFor(earbud, address)
+        publishSnapshot()
+    }
+
+    fun setDualDeviceOption(address: String, option: String, enabled: Boolean, attemptId: String?) {
         val target = DeviceControlApi.DualDeviceOption.fromApi(option)
-        runtime.submit(RuntimeCommand.SetDualDeviceOption(address, target, enabled))
+        val current = runtime.snapshot.value
+        if (target == DeviceControlApi.DualDeviceOption.CONNECTED) {
+            require(attemptId != null && current.connection.attemptId == attemptId) { "耳机连接已变化" }
+            val phone = settingsRepository.controlPhoneFor(current.connection.address)
+            val devices = current.device.dualConnect.devices
+            val active = devices.filter { it.connected || it.playing }
+            require(devices.any { it.address == address } && address != phone) { "无法操作控制手机" }
+            if (!enabled) {
+                require(active.any { it.address == phone } && active.any { it.address == address }) {
+                    "未确认控制手机和要替换的设备"
+                }
+            } else {
+                require(active.size < 2 && active.any { it.address == phone }) { "暂时没有可用的连接槽位" }
+            }
+        }
+        runtime.submit(RuntimeCommand.SetDualDeviceOption(address, target, enabled, attemptId))
     }
 
     suspend fun setGesture(target: String, value: String) {
@@ -178,6 +213,8 @@ class NativeUiController(context: Context, initialPermissions: NativePermissionS
         I18n.setLocale(locale)
         settingsRepository.setLocale(locale)
     }
+
+    fun wallpaperUri(): String? = settingsRepository.wallpaperUri()
 
     fun setWallpaperUri(uri: String?) = settingsRepository.setWallpaperUri(uri)
 
@@ -238,6 +275,8 @@ data class NativeUiSnapshot(
     val settings: NativeSettingsSnapshot,
     val update: NativeUpdateSnapshot,
     val permissions: NativePermissionSnapshot,
+    val localBluetoothName: String?,
+    val controlPhoneAddress: String?,
 )
 
 data class NativeConnectionSnapshot(
@@ -250,6 +289,7 @@ data class NativeConnectionSnapshot(
     val pendingHandlers: List<String>,
     val failedHandlers: List<String>,
     val reason: String?,
+    val initialSyncFinished: Boolean,
 ) {
     companion object {
         fun from(value: ControlChannelState) = NativeConnectionSnapshot(
@@ -262,6 +302,7 @@ data class NativeConnectionSnapshot(
             pendingHandlers = value.pendingHandlers.sorted(),
             failedHandlers = value.failedHandlers.sorted(),
             reason = value.reason,
+            initialSyncFinished = value.initialSyncFinished,
         )
     }
 }

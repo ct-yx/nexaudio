@@ -176,3 +176,11 @@
 - versionCode: 115
 - versionName: 3.0.15
 - Android 安装包由开发分支 Actions 生成，真机回归待验收。
+
+## v3.0.16 (2027-01-03)
+
+### 开发验证
+- 统一拖动分段控件和卡片动效，增加壁纸材质切换、首次同步徽章与双设备替换
+- versionCode: 116
+- versionName: 3.0.16
+- 手机回归包由开发分支 Actions 构建。

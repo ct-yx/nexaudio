@@ -39,6 +39,7 @@ class SppDriver(
     )
     private val protocolSession = HuaweiSppProtocol.createSession(transport)
     private val commandClient = HuaweiCommandClient(protocolSession)
+    private val backgroundWork = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val handlerRegistry = HuaweiHandlerRegistry()
     private val handlerInitializer = HuaweiHandlerInitializer(handlerRegistry)
@@ -60,6 +61,7 @@ class SppDriver(
             handlePackage(packageData)
         }
         protocolSession.setDisconnectListener {
+            backgroundWork.coroutineContext.cancelChildren()
             onDisconnected?.invoke()
         }
     }
@@ -217,7 +219,10 @@ class SppDriver(
         }
     }
 
+    fun launchBackground(block: suspend () -> Unit): Job = backgroundWork.launch { block() }
+
     fun disconnect() {
+        backgroundWork.coroutineContext.cancelChildren()
         commandClient.cancelAll()
         protocolSession.disconnect()
         LogBuffer.i("SPP", "Disconnected")

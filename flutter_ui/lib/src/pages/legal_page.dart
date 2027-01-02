@@ -80,7 +80,8 @@ class LegalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PrismScaffold(
+    return NexAudioScaffold(
+      wallpaperPage: 'settings',
       bar: PrismAppBar(
         leading: IconButton(
           tooltip: '返回',

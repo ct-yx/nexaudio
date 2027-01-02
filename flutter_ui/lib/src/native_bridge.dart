@@ -73,14 +73,19 @@ class NativeBridge {
   Future<void> setPreferredDevice(String address) =>
       _invoke('set_preferred_device', {'address': address});
 
+  Future<void> markControlPhone(String address, String attemptId) =>
+      _invoke('mark_control_phone', {'address': address, 'attempt_id': attemptId});
+
   Future<void> setDualDeviceOption(
     String address,
     String option,
-    bool enabled,
-  ) => _invoke('set_dual_device_option', <String, dynamic>{
+    bool enabled, {
+    String? attemptId,
+  }) => _invoke('set_dual_device_option', <String, dynamic>{
         'address': address,
         'option': option,
         'enabled': enabled,
+        if (attemptId != null) 'attempt_id': attemptId,
       });
 
   Future<void> setGesture(String target, String value) =>
@@ -90,6 +95,11 @@ class NativeBridge {
       _invoke('set_theme_mode', {'value': value});
 
   Future<void> setLocale(String value) => _invoke('set_locale', {'value': value});
+
+  Future<void> chooseWallpaper() => _invoke('choose_wallpaper');
+
+  Future<Uint8List?> getWallpaperImage() =>
+      _methods.invokeMethod<Uint8List>('get_wallpaper_image');
 
   Future<void> setWallpaperUri(String? value) =>
       _invoke('set_wallpaper_uri', {'value': value});

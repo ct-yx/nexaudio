@@ -1,6 +1,7 @@
 package com.freebuds.controller.nativeui
 
 import android.app.Activity
+import android.content.Intent
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -12,6 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Flutter channel adapter. Business state and command mapping live in [NativeUiController]. */
 class NativeUiBridge(
@@ -19,6 +21,7 @@ class NativeUiBridge(
     engine: FlutterEngine,
 ) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
     private val permissions = AndroidPermissions(activity)
+    private val wallpaper = AndroidWallpaper(activity)
     private val controller = NativeUiController(activity, permissions.snapshot())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val methodChannel = MethodChannel(engine.dartExecutor.binaryMessenger, METHOD_CHANNEL)
@@ -34,6 +37,11 @@ class NativeUiBridge(
     val nativeController: NativeUiController get() = controller
 
     fun refreshPermissions(): NativePermissionSnapshot = permissions.snapshot().also(controller::setPermissions)
+
+    fun acceptWallpaper(data: Intent?) {
+        runCatching { wallpaper.accept(data) }
+            .getOrNull()?.let(controller::setWallpaperUri)
+    }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         try {
@@ -103,11 +111,16 @@ class NativeUiBridge(
                     controller.setPreferredDevice(call.requiredString("address"))
                     result.success(null)
                 }
+                "mark_control_phone" -> {
+                    controller.markControlPhone(call.requiredString("address"), call.requiredString("attempt_id"))
+                    result.success(null)
+                }
                 "set_dual_device_option" -> {
                     controller.setDualDeviceOption(
                         address = call.requiredString("address"),
                         option = call.requiredString("option"),
                         enabled = call.requiredBoolean("enabled"),
+                        attemptId = call.argument<String>("attempt_id"),
                     )
                     result.success(null)
                 }
@@ -132,6 +145,19 @@ class NativeUiBridge(
                 "set_locale" -> {
                     controller.setLocale(call.requiredString("value"))
                     result.success(null)
+                }
+                "choose_wallpaper" -> {
+                    wallpaper.choose()
+                    result.success(null)
+                }
+                "get_wallpaper_image" -> {
+                    val value = controller.wallpaperUri()
+                    scope.launch {
+                        val bytes = withContext(Dispatchers.IO) {
+                            value?.let { runCatching { wallpaper.read(it) }.getOrNull() }
+                        }
+                        result.success(bytes)
+                    }
                 }
                 "set_wallpaper_uri" -> {
                     controller.setWallpaperUri(call.argument<String>("value"))
@@ -237,6 +263,8 @@ class NativeUiBridge(
 }
 
 private fun NativeUiSnapshot.toChannelMap(): Map<String, Any?> = mapOf(
+    "local_bluetooth_name" to localBluetoothName,
+    "control_phone_address" to controlPhoneAddress,
     "connection" to mapOf(
         "system_link" to connection.systemLink,
         "stage" to connection.stage,
@@ -247,6 +275,7 @@ private fun NativeUiSnapshot.toChannelMap(): Map<String, Any?> = mapOf(
         "pending_handlers" to connection.pendingHandlers,
         "failed_handlers" to connection.failedHandlers,
         "reason" to connection.reason,
+        "initial_sync_finished" to connection.initialSyncFinished,
     ),
     "device" to mapOf(
         "battery_global" to device.batteryGlobal,

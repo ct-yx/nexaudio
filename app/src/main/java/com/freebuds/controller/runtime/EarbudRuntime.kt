@@ -31,6 +31,7 @@ sealed interface RuntimeCommand {
         val address: String,
         val option: DeviceControlApi.DualDeviceOption,
         val enabled: Boolean,
+        val attemptId: String? = null,
     ) : RuntimeCommand
     data class SetGesture(
         val target: DeviceControlApi.GestureTarget,

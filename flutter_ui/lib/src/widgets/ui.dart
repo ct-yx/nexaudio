@@ -3,7 +3,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
+
+import 'wallpaper.dart';
 export 'package:prism_ui/icons/icons.dart';
+export 'sliding_segments.dart';
+export 'wallpaper.dart' show NexAudioScaffold;
 
 class PrismAppBar extends StatelessWidget implements PreferredSizeWidget {
   const PrismAppBar({
@@ -93,6 +97,22 @@ class _EarbudIconPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
+class TabCardMotion extends InheritedWidget {
+  const TabCardMotion({
+    super.key, required this.progress, required this.direction, required super.child,
+  });
+
+  final Animation<double> progress;
+  final double direction;
+
+  static TabCardMotion? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TabCardMotion>();
+
+  @override
+  bool updateShouldNotify(TabCardMotion oldWidget) =>
+      progress != oldWidget.progress || direction != oldWidget.direction;
+}
+
 class PageScroll extends StatelessWidget {
   const PageScroll({super.key, required this.children});
 
@@ -104,6 +124,8 @@ class PageScroll extends StatelessWidget {
     const contentGap = 12.0;
     final top = math.max(safePadding.top, context.contentTopPadding - contentGap);
     final dockInset = BottomInsetScope.of(context);
+    final motion = TabCardMotion.of(context);
+    final reduceMotion = context.disableAnimations;
     return Padding(
       // The transparent app bar sits above the viewport. The glass dock at
       // the other end intentionally renders over scrolling cards.
@@ -112,7 +134,26 @@ class PageScroll extends StatelessWidget {
         key: key,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: EdgeInsets.fromLTRB(16, contentGap, 16, 24 + dockInset),
-        children: children,
+        children: [
+          for (final (index, child) in children.indexed)
+            if (reduceMotion || motion == null)
+              child
+            else
+              AnimatedBuilder(
+                animation: motion.progress,
+                child: child,
+                builder: (_, child) {
+                  if (motion.progress.status == AnimationStatus.reverse) return child!;
+                  final delay = math.min(2, index ~/ 2) * 0.055;
+                  final t = ((motion.progress.value - delay) / (1 - delay)).clamp(0.0, 1.0).toDouble();
+                  final offset = 8 * (1 - Curves.easeOutBack.transform(t));
+                  return Transform.translate(
+                    offset: Offset(motion.direction * offset, offset * 0.18),
+                    child: child,
+                  );
+                },
+              ),
+        ],
       ),
     );
   }
@@ -182,70 +223,99 @@ class Panel extends StatelessWidget {
   final bool glass;
 
   @override
-  Widget build(BuildContext context) {
-    final shape = AppShape.all(AppCorner.xl).copyWith(
-      side: BorderSide(
-        color: context.colorScheme.outline.withValues(alpha: 0.14),
-        width: 0.8,
-      ),
-    );
-    final content = SizedBox(width: double.infinity, child: child);
-    final card = Card(
-      inert: onPressed == null,
-      onPressed: onPressed,
-      shape: shape,
-      padding: const EdgeInsets.all(16),
-      child: content,
-    );
-    if (!glass || !LiquidGlassScope.of(context)) {
-      return card;
-    }
+  Widget build(BuildContext context) => _CardMaterialSurface(
+        onPressed: onPressed,
+        padding: const EdgeInsets.all(16),
+        emphasized: glass,
+        child: SizedBox(width: double.infinity, child: child),
+      );
+}
 
-    // Blur section panels that opt in. Rows share the section's visual hierarchy.
-    final panel = PressSurface(
-      fill: context.colorScheme.surfaceBright.withValues(alpha: 0.62),
+class _CardMaterialSurface extends StatelessWidget {
+  const _CardMaterialSurface({
+    required this.child,
+    required this.padding,
+    this.onPressed,
+    this.emphasized = false,
+  });
+
+  final Widget child;
+  final EdgeInsets padding;
+  final VoidCallback? onPressed;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final glass = CardMaterial.wallpaperOf(context) &&
+        LiquidGlassScope.of(context) && !MediaQuery.highContrastOf(context);
+    final shape = AppShape.all(AppCorner.xl).copyWith(
+      side: BorderSide(color: scheme.onSurface.withValues(alpha: glass ? 0.23 : 0.12), width: 0.8),
+    );
+    final foreground = PressSurface(
+      fill: glass ? scheme.surface.withValues(alpha: 0.26) : const Color(0x00000000),
       shape: shape,
-      padding: Card.paddingOf(context, const EdgeInsets.all(16)),
+      padding: Card.paddingOf(context, padding),
       minimum: Card.minimumOf(context),
       tapTarget: onPressed == null ? Size.zero : const Size(48, 48),
       onPressed: onPressed,
       inert: onPressed == null,
       child: DefaultTextStyle(
-        style: AppTextStyle.subheadline.of(context),
-        child: IconTheme(
-          data: IconTheme.of(context),
-          child: content,
-        ),
+        style: AppTextStyle.subheadline.of(context).copyWith(color: scheme.onSurface),
+        child: child,
       ),
     );
-    return LiquidGlass(
-      style: LiquidGlassStyle.regular(context.colorScheme).copyWith(blur: 6),
-      borderRadius: AppRadius.xl,
-      child: panel,
+    if (glass) {
+      return LiquidGlass(
+        style: LiquidGlassStyle.regular(scheme),
+        borderRadius: AppRadius.xl,
+        child: foreground,
+      );
+    }
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(scheme.onSurface.withValues(alpha: emphasized ? 0.10 : 0.055), scheme.surfaceContainer),
+            scheme.surfaceContainer,
+          ],
+        ),
+        shape: shape,
+      ),
+      child: foreground,
     );
   }
 }
 
 class StatusBadge extends StatelessWidget {
-  const StatusBadge(this.label, {super.key, this.positive = false});
+  const StatusBadge(this.label, {
+    super.key, this.positive = false, this.accent,
+  });
 
   final String label;
   final bool positive;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    return DecoratedBox(
+    return AnimatedContainer(
+      duration: context.motionDuration(const Duration(milliseconds: 180)),
       decoration: ShapeDecoration(
-        color: positive ? scheme.primaryContainer : scheme.surfaceContainerHighest,
-        shape: AppShape.full,
+        color: accent?.withValues(alpha: 0.18) ??
+            (positive ? scheme.primaryContainer : scheme.surfaceContainerHighest),
+        shape: AppShape.full.copyWith(
+          side: accent == null ? BorderSide.none : BorderSide(color: accent!.withValues(alpha: 0.32)),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Text(
           label,
           style: AppTextStyle.caption1.of(context, emphasized: true).copyWith(
-                color: positive ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+                color: accent ?? (positive ? scheme.onPrimaryContainer : scheme.onSurfaceVariant),
               ),
         ),
       ),
@@ -260,12 +330,14 @@ class DeviceHeading extends StatelessWidget {
     required this.status,
     this.detail,
     this.connected = false,
+    this.connecting = false,
   });
 
   final String title;
   final String status;
   final String? detail;
   final bool connected;
+  final bool connecting;
 
   @override
   Widget build(BuildContext context) {
@@ -284,7 +356,16 @@ class DeviceHeading extends StatelessWidget {
                 Text(detail!, style: context.listSubtitleStyle),
               ],
               const SizedBox(height: 8),
-              StatusBadge(status, positive: connected),
+              StatusBadge(
+                status,
+                accent: connecting
+                    ? context.colorScheme.error
+                    : connected
+                        ? context.colorScheme.brightness == Brightness.dark
+                            ? const Color(0xff83d7a2)
+                            : const Color(0xff156638)
+                        : null,
+              ),
             ],
           ),
         ),
@@ -311,12 +392,8 @@ class ActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      inert: onPressed == null,
+    return _CardMaterialSurface(
       onPressed: onPressed,
-      shape: AppShape.all(AppCorner.xl).copyWith(
-        side: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.14), width: 0.8),
-      ),
       padding: EdgeInsets.zero,
       child: ListRow(
         leading: leading,
@@ -327,82 +404,6 @@ class ActionRow extends StatelessWidget {
         minVerticalPadding: 12,
       ),
     );
-  }
-}
-
-/// Keeps all options visible by letting labels size their targets and wrap.
-class AdaptiveSegmentedControl<T> extends StatelessWidget {
-  const AdaptiveSegmentedControl({
-    super.key,
-    required this.segments,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final List<(T, String)> segments;
-  final T? value;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    final labelStyle = AppTextStyle.subheadline.of(context, emphasized: true);
-    return LayoutBuilder(builder: (context, constraints) {
-      final widestLabel = segments.fold<double>(0, (width, segment) {
-        final painter = TextPainter(
-          text: TextSpan(text: segment.$2, style: labelStyle),
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout();
-        final result = math.max(width, painter.width);
-        painter.dispose();
-        return result;
-      });
-      final equalWidth = (constraints.maxWidth - 8 - (segments.length - 1) * 4) /
-          segments.length;
-      final minWidth = equalWidth.isFinite && equalWidth >= math.max(64.0, widestLabel + 24)
-          ? equalWidth.floorToDouble()
-          : 64.0;
-      return DecoratedBox(
-        decoration: ShapeDecoration(
-          color: context.raisedSurfaceLevel.colorOf(scheme),
-          shape: AppShape.all(AppCorner.xl),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              for (final (option, label) in segments)
-                PressSurface(
-                  fill: option == value ? scheme.primary : const Color(0x00000000),
-                  shape: AppShape.full,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  minimum: BoxConstraints(minWidth: minWidth, minHeight: 44),
-                  look: option == value ? PressLook.none : PressLook.ink,
-                  selected: option == value,
-                  ringStandsOff: option == value,
-                  onPressed: () {
-                    if (option != value) onChanged(option);
-                  },
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyle.subheadline
-                        .of(context, emphasized: option == value)
-                        .copyWith(
-                          color: option == value
-                              ? scheme.onPrimary
-                              : scheme.onSurfaceVariant,
-                        ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      );
-    });
   }
 }
 

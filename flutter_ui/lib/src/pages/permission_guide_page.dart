@@ -20,7 +20,8 @@ class PermissionGuidePage extends StatelessWidget {
       animation: appState,
       builder: (context, _) {
         final permissions = appState.snapshot.permissions;
-        return PrismScaffold(
+        return NexAudioScaffold(
+      wallpaperPage: 'settings',
           bar: PrismAppBar(
             leading: IconButton(
               tooltip: '返回',

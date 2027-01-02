@@ -8,6 +8,7 @@ import 'app_shell.dart';
 import 'native_bridge.dart';
 import 'prism_localizations.dart';
 import 'brand.dart';
+import 'widgets/wallpaper.dart';
 
 void runNexAudio() {
   runApp(const NexAudioApp());
@@ -86,7 +87,10 @@ class _NexAudioAppState extends State<NexAudioApp> {
         return ViewScope(
           size: size,
           isMobile: size.width < 600,
-          child: child ?? const SizedBox.shrink(),
+          child: WallpaperHost(
+            appState: appState,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
       home: AppShell(appState: appState),

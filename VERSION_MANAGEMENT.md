@@ -4,7 +4,7 @@
 
 ## 当前版本
 - **当前正式发布：v4.6.0** (versionCode=103, 2026-08-18；标准 Material 3 UI、普通壁纸背景和深色模式亮度处理已发布)
-- **当前开发测试：v3.0.15** (versionCode=115；`codex/nexaudio-rebrand` 的当前开发基线；真机验收状态按 UI_REWRITE_STATUS.md 更新)
+- **当前开发测试：v3.0.16** (versionCode=116；`codex/nexaudio-rebrand` 的当前开发基线；真机验收状态按 UI_REWRITE_STATUS.md 更新)
 - **版本线说明：3.0.x**（v3.0.0 至 v3.0.7 为历史标签；3.0.8 起作为 NexAudio UI/品牌重构开发线，后续功能增量继续递增 patch，versionCode 始终单调递增）
 - **上一公开版本：v4.3.10** (versionCode=98, 2026-08-14；BT 重构后的首个大版本，BT-0 至 BT-4 已完成，BT-4 定向实机门已通过)
 
@@ -46,12 +46,12 @@
 
 | 位置 | 当前值 |
 |------|--------|
-| `app/build.gradle.kts` | versionCode=115, versionName="3.0.15" |
-| `app/src/main/res/values/strings.xml` | version_name=3.0.15 |
-| `flutter_ui/pubspec.yaml` | version=3.0.15+115 |
-| `README.md` | v3.0.15 |
-| `README_EN.md` | v3.0.15 |
-| `DEVELOPMENT_LOG.md` | v3.0.15（当前 UI 重构日志） |
+| `app/build.gradle.kts` | versionCode=116, versionName="3.0.16" |
+| `app/src/main/res/values/strings.xml` | version_name=3.0.16 |
+| `flutter_ui/pubspec.yaml` | version=3.0.16+116 |
+| `README.md` | v3.0.16 |
+| `README_EN.md` | v3.0.16 |
+| `DEVELOPMENT_LOG.md` | v3.0.16（当前 UI 重构日志） |
 | `docs/DEVELOPMENT_LOG_LEGACY.md` | 旧版本和旧 UI 归档 |
 | `docs/update.json` | v4.6.0 / versionCode=103（当前公开稳定包） |
 
@@ -77,6 +77,7 @@ python3 scripts/bump_version.py <versionName> <versionCode> "修复说明"
 
 | 版本 | Code | 日期 | 主要变更 |
 |------|------|------|---------|
+| v3.0.16 | 116 | 2027-01-03 | 统一拖动分段控件和卡片动效，增加壁纸材质切换、首次同步徽章与双设备替换 |
 | v3.0.15 | 115 | 2027-01-01 | 修正单耳佩戴和电量状态，更新手势、双设备与设置界面，恢复听音热力图 |
 | v3.0.14 | 114 | 2027-01-01 | 修正窄屏大字与顶栏重叠，补齐蓝牙和通知权限引导 |
 | v3.0.13 | 113 | 2027-01-01 | 使用 Prism 浮动玻璃底栏，保留列表末项和系统导航区的操作空间 |

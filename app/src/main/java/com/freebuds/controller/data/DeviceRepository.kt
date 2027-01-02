@@ -1099,10 +1099,10 @@ class DeviceRepository : ConnectionManagerHost {
                 logDegradedHandlersOnce()
                 if (failedHandlers.isEmpty()) {
                     markConnectionPhase(attempt, ConnectionPhase.Ready)
-                    updateControlChannelStage(ControlChannelStage.Ready, attempt)
+                    updateControlChannelStage(ControlChannelStage.Ready, attempt, finishInitialSync = true)
                 } else {
                     markConnectionPhase(attempt, ConnectionPhase.Degraded)
-                    updateControlChannelStage(ControlChannelStage.Degraded, attempt)
+                    updateControlChannelStage(ControlChannelStage.Degraded, attempt, finishInitialSync = true)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -1117,6 +1117,7 @@ class DeviceRepository : ConnectionManagerHost {
                         ControlChannelStage.Degraded,
                         attempt,
                         reason = "background initialization ${e.javaClass.simpleName}",
+                        finishInitialSync = true,
                     )
                 }
             }
@@ -1231,8 +1232,11 @@ class DeviceRepository : ConnectionManagerHost {
 
     // ── 属性写入（UI → 设备）──等待响应后重新同步 ─────────────────
 
-    suspend fun setProperty(group: String, prop: String, value: String) {
+    suspend fun setProperty(group: String, prop: String, value: String, attemptId: String? = null) {
         val d = session ?: if (group == "action") error("耳机已断开") else return
+        if (attemptId != null &&
+            (activeConnectionAttempt?.attemptId != attemptId || !connectionManager.isCurrentSession(d))
+        ) return
 
         // ========== v2.7.0 根因修复：源头乐观更新 ==========
         // 让 UI、Tile、Notification 全部瞬间看到预期值，彻底解决跳变问题
@@ -1383,6 +1387,7 @@ class DeviceRepository : ConnectionManagerHost {
         stage: ControlChannelStage,
         attempt: ConnectionAttemptTimeline? = activeConnectionAttempt,
         reason: String? = null,
+        finishInitialSync: Boolean = false,
     ) {
         val current = stateStore.controlChannelState.value
         val address = attempt?.address ?: current.address ?: connectionManager.connectedAddress
@@ -1394,6 +1399,7 @@ class DeviceRepository : ConnectionManagerHost {
             pendingHandlers = pendingInitHandlers.toSet(),
             failedHandlers = failedHandlers.toSet(),
             reason = reason,
+            finishInitialSync = finishInitialSync,
         )
     }
 

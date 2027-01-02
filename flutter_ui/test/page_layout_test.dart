@@ -30,6 +30,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a segment drag writes only the final slot', (tester) async {
+    final selected = <String>[];
+    await _pumpPage(tester, PrismScaffold(
+      bar: const PrismAppBar(title: Text('设置')),
+      body: PageScroll(children: [
+        AdaptiveSegmentedControl<String>(
+          segments: const [('auto', '自动'), ('light', '浅色'), ('dark', '深色')],
+          value: 'auto',
+          onChanged: selected.add,
+        ),
+      ]),
+    ), textScale: 1);
+    final start = tester.getCenter(find.text('自动'));
+    final end = tester.getCenter(find.text('深色'));
+    final drag = await tester.startGesture(start);
+    await drag.moveTo(tester.getCenter(find.text('浅色')));
+    await tester.pump();
+    expect(selected, isEmpty);
+    await drag.moveTo(end);
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(selected, ['dark']);
+  });
+
+  test('initial sync is independent of later handler refreshes', () {
+    ConnectionSnapshot parse(String stage, bool finished) => ConnectionSnapshot.fromMap({
+      'stage': stage,
+      'initial_sync_finished': finished,
+      'pending_handlers': ['battery'],
+    });
+    expect(parse('degraded', false).label, '连接中');
+    expect(parse('initializingdeferred', false).isReady, isFalse);
+    expect(parse('ready', true).label, '已连接');
+    expect(parse('ready', true).isConnecting, isFalse);
+    expect(parse('degraded', true).isReady, isTrue);
+  });
+
   testWidgets('settings can scroll the last action clear of the bottom dock', (tester) async {
     final state = _TestAppState(_TestBridge());
     await _pumpPage(tester, AppShell(appState: state), textScale: 1.6);
@@ -95,12 +132,12 @@ void main() {
     expect(find.text('长按'), findsNothing);
     expect(find.text('右耳长按'), findsNothing);
     expect(find.text('下一曲'), findsNothing);
-    await tester.tap(find.text('滑动'));
+    await tester.tap(find.text('关闭'));
     await tester.pumpAndSettle();
     expect(find.text('切换降噪模式'), findsOneWidget);
     await tester.tap(find.text('调节音量'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('左耳降噪组合'));
+    await tester.tap(find.text('关闭 / 降噪'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('关闭 / 透传'));
     await tester.pumpAndSettle();

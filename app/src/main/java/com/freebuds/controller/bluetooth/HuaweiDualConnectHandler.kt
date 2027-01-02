@@ -3,7 +3,12 @@ package com.freebuds.controller.bluetooth
 import com.freebuds.controller.adapter.huawei.protocol.HuaweiCommandCatalog
 import com.freebuds.controller.protocol.HuaweiCapability
 import com.freebuds.controller.protocol.HuaweiSppPackage
-import kotlinx.coroutines.delay
+import com.freebuds.controller.util.LogBuffer
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 class DualConnectHandler(
@@ -28,24 +33,45 @@ class DualConnectHandler(
     override val properties = listOf("dual_connect" to "")
     override val capabilities = listOf(HuaweiCapability.DUAL_CONNECT, HuaweiCapability.DUAL_CONNECT_AUTO)
 
-    private val pendingDevices = mutableMapOf<Int, DualConnectRow>()
-    private var expectedCount = Int.MAX_VALUE
+    private val enumerationMutex = Mutex()
+    private var refreshJob: Job? = null
+    @Volatile private var enumeration: Enumeration? = null
 
-    override suspend fun onInit(driver: SppDriver) {
-        pendingDevices.clear()
-        expectedCount = Int.MAX_VALUE
-        requestEnabledNoWait(driver)
-        driver.sendNowait(
-            enumerationCommand.writeRequestNoWait(1 to byteArrayOf()),
-            operation = "dual_connect.enumerate",
-        )
-        waitForEnumeration(driver)
+    private class Enumeration {
+        val result = CompletableDeferred<List<DualConnectRow>>()
+        val rows = sortedMapOf<Int, DualConnectRow>()
+    }
+
+    override suspend fun onInit(driver: SppDriver): Unit = enumerationMutex.withLock {
+        val request = Enumeration()
+        enumeration = request
+        try {
+            requestEnabledNoWait(driver)
+            driver.sendNowait(
+                enumerationCommand.writeRequestNoWait(1 to byteArrayOf()),
+                operation = "dual_connect.enumerate",
+            )
+            val rows = withTimeoutOrNull(1_000) { request.result.await() }
+            // Keep the previous roster until every row in the new one arrives.
+            if (rows != null) publishRows(driver, rows)
+        } finally {
+            enumeration = null
+        }
     }
 
     override suspend fun onDriverPackage(driver: SppDriver, pkg: HuaweiSppPackage) {
         if (pkg.commandId.contentEquals(enumerationCommand.notificationCommands.first())) {
-            com.freebuds.controller.util.LogBuffer.i("SPP", "dual_connect change event received; scheduling refresh")
-            onInit(driver)
+            if (!enumerationMutex.isLocked && refreshJob?.isActive != true) {
+                refreshJob = driver.launchBackground {
+                    try {
+                        onInit(driver)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        LogBuffer.w("SPP", "Dual-device refresh failed: ${error.message}")
+                    }
+                }
+            }
             return
         }
         onPackage(pkg, driver)
@@ -73,37 +99,21 @@ class DualConnectHandler(
                 driver.putProperty("dual_connect", "enabled", enabled.asString())
             }
             pkg.commandId.contentEquals(enumerationCommand.readCommand) -> {
+                val request = enumeration ?: return
+                val count = pkg.findParam(2).toPositiveIntOrNull() ?: return
+                if (count == 0) {
+                    request.result.complete(emptyList())
+                    return
+                }
                 val row = parseRow(pkg) ?: return
-                expectedCount = pkg.findParam(2).toPositiveIntOrNull() ?: expectedCount
-                val index = pkg.findParam(3).toPositiveIntOrNull() ?: pendingDevices.size
-                pendingDevices[index] = row
-                com.freebuds.controller.util.LogBuffer.i(
-                    "SPP",
-                    "dual_connect row received index=$index expected=$expectedCount address=${row.address} connected=${row.connected}"
-                )
-                publishRows(driver)
+                val index = pkg.findParam(3).toPositiveIntOrNull() ?: return
+                request.rows[index] = row
+                if (request.rows.size == count) request.result.complete(request.rows.values.toList())
             }
         }
     }
 
-    private suspend fun waitForEnumeration(driver: SppDriver) {
-        val completed = withTimeoutOrNull(1_000) {
-            while (pendingDevices.isEmpty() || pendingDevices.size < expectedCount) {
-                delay(80)
-            }
-            true
-        } == true
-        if (!completed && pendingDevices.isNotEmpty()) {
-            com.freebuds.controller.util.LogBuffer.i(
-                "SPP",
-                "dual_connect accepted partial enumeration rows=${pendingDevices.size} expected=$expectedCount"
-            )
-        }
-        publishRows(driver)
-    }
-
-    private suspend fun publishRows(driver: SppDriver) {
-        val ordered = pendingDevices.toSortedMap().values.toList()
+    private suspend fun publishRows(driver: SppDriver, ordered: List<DualConnectRow>) {
         val rows = ordered.joinToString("|") { row ->
             listOf(
                 row.address,
@@ -115,8 +125,7 @@ class DualConnectHandler(
             ).joinToString(";")
         }
         val preferred = ordered.firstOrNull { it.preferred }?.address.orEmpty()
-        driver.putProperty("dual_connect", "devices", rows)
-        driver.putProperty("dual_connect", "preferred_device", preferred)
+        driver.putProperty("dual_connect", null, "devices=$rows\npreferred_device=$preferred", extendGroup = true)
         if (rows.isNotEmpty()) {
             com.freebuds.controller.util.LogBuffer.d("SPP", "dual_connect published ${ordered.size} devices")
         }

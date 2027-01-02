@@ -51,7 +51,7 @@ class _GesturePageState extends State<GesturePage> {
           ('左耳降噪组合', 'noise_control_left', device.noiseControlLeft, device.noiseControlOptions),
           ('右耳降噪组合', 'noise_control_right', device.noiseControlRight, device.noiseControlOptions),
         ];
-        return PrismScaffold(
+        return NexAudioScaffold(
           bar: PrismAppBar(
             leading: IconButton(
               tooltip: '返回',
@@ -120,26 +120,46 @@ class _GestureOptions extends StatelessWidget {
             ? '$current · 设置未确认，请重试'
             : current;
     if (choices.isEmpty || pending) return ActionRow(title: title, subtitle: subtitle);
-    return PopupAnchor(
-      key: ValueKey(title),
-      bare: true,
-      targetBuilder: (open) => ActionRow(
-        title: title,
-        subtitle: subtitle,
-        trailing: const GlyphIcon(Glyphs.chevronForward, size: 18),
-        onPressed: open,
-      ),
-      popupBuilder: (context) => PopupMenu(
-        items: [
-          for (final (option, label) in choices)
-            PopupMenuItem(
-              label: label,
-              checked: option == value,
-              onPressed: () {
-                if (option != value) onChanged(option);
-              },
-            ),
-        ],
+    return ActionRow(
+      title: title,
+      subtitle: error ? '设置未确认，请重试' : null,
+      trailing: PopupAnchor(
+        key: ValueKey(title),
+        bare: true,
+        targetBuilder: (open) => PressSurface(
+          shape: AppShape.full,
+          fill: context.colorScheme.surfaceContainerHighest.withValues(alpha: 0.78),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          minimum: const BoxConstraints(minHeight: 44),
+          onPressed: open,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  current,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.subheadline.of(context),
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Text('▾'),
+            ],
+          ),
+        ),
+        popupBuilder: (context) => PopupMenu(
+          items: [
+            for (final (option, label) in choices)
+              PopupMenuItem(
+                label: label,
+                checked: option == value,
+                onPressed: () {
+                  if (option != value) onChanged(option);
+                },
+              ),
+          ],
+        ),
       ),
     );
   }

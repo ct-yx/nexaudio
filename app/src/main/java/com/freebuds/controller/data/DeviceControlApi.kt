@@ -29,8 +29,13 @@ class DeviceControlApi(private val repository: DeviceRepository) {
     suspend fun setPreferredDevice(address: String) =
         repository.setProperty("dual_connect", "preferred_device", address)
 
-    suspend fun setDualDeviceOption(address: String, option: DualDeviceOption, enabled: Boolean) {
-        repository.setProperty("dual_connect", "$address:${option.key}", enabled.toString())
+    suspend fun setDualDeviceOption(
+        address: String,
+        option: DualDeviceOption,
+        enabled: Boolean,
+        attemptId: String?,
+    ) {
+        repository.setProperty("dual_connect", "$address:${option.key}", enabled.toString(), attemptId)
     }
 
     suspend fun setGesture(target: GestureTarget, value: String) =

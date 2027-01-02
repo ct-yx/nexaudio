@@ -38,6 +38,13 @@ class SettingsRepository(context: Context) {
         refreshState()
     }
 
+    fun controlPhoneFor(earbudAddress: String?): String? =
+        earbudAddress?.let { settings.getString("control_phone_$it", null) }
+
+    fun setControlPhoneFor(earbudAddress: String, address: String) {
+        settings.edit().putString("control_phone_$earbudAddress", address).apply()
+    }
+
     fun wallpaperUri(): String? = state.value.wallpaperUri
 
     fun setWallpaperUri(value: String?) {

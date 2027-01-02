@@ -50,7 +50,7 @@ class _ScanPageState extends State<ScanPage> {
             if (a.bonded != b.bonded) return a.bonded ? -1 : 1;
             return b.rssi.compareTo(a.rssi);
           });
-        return PrismScaffold(
+        return NexAudioScaffold(
           bar: PrismAppBar(
             leading: IconButton(
               tooltip: '返回',
