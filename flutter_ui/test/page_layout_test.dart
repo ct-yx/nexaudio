@@ -67,6 +67,35 @@ void main() {
     expect(parse('degraded', true).isReady, isTrue);
   });
 
+  test('multipoint replacement waits for readback and keeps the control phone', () async {
+    final bridge = _TestBridge();
+    final state = _TestAppState(bridge);
+    addTearDown(state.dispose);
+
+    state.setDualDevices(connected: {'phone', 'old'});
+    await state.replaceSecondaryDevice('new');
+    expect(bridge.calls, isEmpty);
+
+    state.setDualDevices(connected: {'phone', 'old'}, controlPhone: 'phone');
+    final replacing = state.replaceSecondaryDevice('new');
+    await Future<void>.delayed(Duration.zero);
+    expect(bridge.calls, ['connected:old:false:attempt-1']);
+    expect(state.dualPendingAddress, 'new');
+
+    state.setDualDevices(connected: {'phone'}, controlPhone: 'phone');
+    await Future<void>.delayed(Duration.zero);
+    expect(bridge.calls, [
+      'connected:old:false:attempt-1',
+      'connected:new:true:attempt-1',
+    ]);
+    expect(state.dualPendingAddress, 'new');
+
+    state.setDualDevices(connected: {'phone', 'new'}, controlPhone: 'phone');
+    await replacing;
+    expect(state.dualPendingAddress, isNull);
+    expect(state.dualMessage, isNull);
+  });
+
   testWidgets('settings can scroll the last action clear of the bottom dock', (tester) async {
     final state = _TestAppState(_TestBridge());
     await _pumpPage(tester, AppShell(appState: state), textScale: 1.6);
@@ -174,6 +203,20 @@ Future<void> _pumpPage(WidgetTester tester, Widget home, {double textScale = 2})
 class _TestAppState extends AppState {
   _TestAppState(super.bridge);
 
+  void setDualDevices({required Set<String> connected, String? controlPhone}) {
+    snapshot = NativeSnapshot.fromMap({
+      'connection': {'stage': 'ready', 'attempt_id': 'attempt-1'},
+      'control_phone_address': controlPhone,
+      'device': {
+        'dual_connect_devices': [
+          for (final address in ['phone', 'old', 'new'])
+            {'address': address, 'connected': connected.contains(address)},
+        ],
+      },
+    });
+    notifyListeners();
+  }
+
   void setPermissions({required bool discoveryGranted}) {
     snapshot = NativeSnapshot.fromMap({
       'permissions': {
@@ -201,4 +244,12 @@ class _TestBridge extends NativeBridge {
 
   @override
   Future<void> setGesture(String target, String value) async => calls.add('gesture:$target:$value');
+
+  @override
+  Future<void> setDualDeviceOption(
+    String address,
+    String option,
+    bool enabled, {
+    String? attemptId,
+  }) async => calls.add('$option:$address:$enabled:$attemptId');
 }

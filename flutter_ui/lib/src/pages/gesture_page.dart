@@ -120,46 +120,61 @@ class _GestureOptions extends StatelessWidget {
             ? '$current · 设置未确认，请重试'
             : current;
     if (choices.isEmpty || pending) return ActionRow(title: title, subtitle: subtitle);
-    return ActionRow(
-      title: title,
-      subtitle: error ? '设置未确认，请重试' : null,
-      trailing: PopupAnchor(
-        key: ValueKey(title),
-        bare: true,
-        targetBuilder: (open) => PressSurface(
-          shape: AppShape.full,
-          fill: context.colorScheme.surfaceContainerHighest.withValues(alpha: 0.78),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          minimum: const BoxConstraints(minHeight: 44),
-          onPressed: open,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  current,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.subheadline.of(context),
-                ),
+    final selector = PopupAnchor(
+      key: ValueKey(title),
+      bare: true,
+      targetBuilder: (open) => PressSurface(
+        shape: AppShape.full,
+        fill: context.colorScheme.surfaceContainerHighest.withValues(alpha: 0.78),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        minimum: const BoxConstraints(minHeight: 44),
+        onPressed: open,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                current,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.subheadline.of(context),
               ),
-              const SizedBox(width: 4),
-              const Text('▾'),
-            ],
-          ),
-        ),
-        popupBuilder: (context) => PopupMenu(
-          items: [
-            for (final (option, label) in choices)
-              PopupMenuItem(
-                label: label,
-                checked: option == value,
-                onPressed: () {
-                  if (option != value) onChanged(option);
-                },
-              ),
+            ),
+            const SizedBox(width: 4),
+            const Text('▾'),
           ],
         ),
+      ),
+      popupBuilder: (context) => PopupMenu(
+        items: [
+          for (final (option, label) in choices)
+            PopupMenuItem(
+              label: label,
+              checked: option == value,
+              onPressed: () {
+                if (option != value) onChanged(option);
+              },
+            ),
+        ],
+      ),
+    );
+    return Panel(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: context.listTitleStyle),
+                if (error) Text('设置未确认，请重试', style: context.listSubtitleStyle),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Align(alignment: AlignmentDirectional.centerEnd, child: selector),
+          ),
+        ],
       ),
     );
   }
